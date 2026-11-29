@@ -2,28 +2,28 @@
 class_name DoorBehavior
 extends ObjectBehavior
 
-## Baustein: Tür / Tor (ObjDoor).
-## Unterstützt Dreh- (Pivot/Hinge) und Schiebe-Türen (Slide),
-## Schloss & Schlüssel-Logik, automatische Schließung,
-## Steuerung aus der Ferne (ActivateTargetAction / Hebel) und Savegame-Persistenz.
+## Behavior: Door / Gate (ObjDoor).
+## Supports rotating (pivot/hinge) and sliding doors (slide),
+## lock & key logic, automatic closing,
+## remote control (ActivateTargetAction / lever), and savegame persistence.
 
 enum OpenMode {
-	ROTATE = 0, ## Drehung um Hinge / Pivot (Euler Y)
-	SLIDE = 1   ## Verschiebung um Offset-Vektor (z.B. Fallgatter, Schiebetor)
+	ROTATE = 0, ## Rotation around hinge / pivot (Euler Y)
+	SLIDE = 1   ## Translation by offset vector (e.g., portcullis, sliding gate)
 }
 
 @export_group("Door Mechanics")
 @export var open_mode: OpenMode = OpenMode.ROTATE
-@export var open_angle: float = 90.0 ## Drehwinkel in Grad für ROTATE-Modus (z.B. 90.0 oder -90.0)
-@export var slide_offset: Vector3 = Vector3(0.0, 2.5, 0.0) ## Versatzvektor für SLIDE-Modus
+@export var open_angle: float = 90.0 ## Rotation angle in degrees for ROTATE mode (e.g., 90.0 or -90.0)
+@export var slide_offset: Vector3 = Vector3(0.0, 2.5, 0.0) ## Offset vector for SLIDE mode
 @export var animation_duration: float = 0.55
-@export var can_player_interact: bool = true ## Wenn false, kann die Tür nur ferngesteuert geöffnet werden
-@export var can_close: bool = true ## Kann der Spieler eine offene Tür wieder schließen?
-@export var auto_close: bool = false ## Schließt sich die Tür nach einer Weile automatisch?
-@export var auto_close_delay: float = 3.0 ## Zeit in Sekunden bis zum automatischen Schließen
-@export var disable_collision_when_open: bool = true ## Schaltet den Türblatt-Collider bei geöffneter Tür ab
-@export var leaf_node_path: NodePath = NodePath("DoorLeaf") ## Pfad zum beweglichen Türblatt
-@export var collider_node_path: NodePath = NodePath("DoorCollider") ## Pfad zum Türblatt-Collider
+@export var can_player_interact: bool = true ## If false, the door can only be opened remotely
+@export var can_close: bool = true ## Can the player close an open door again?
+@export var auto_close: bool = false ## Does the door close automatically after a while?
+@export var auto_close_delay: float = 3.0 ## Time in seconds until automatic closing
+@export var disable_collision_when_open: bool = true ## Disables the door leaf collider when the door is open
+@export var leaf_node_path: NodePath = NodePath("DoorLeaf") ## Path to the movable door leaf
+@export var collider_node_path: NodePath = NodePath("DoorCollider") ## Path to the door leaf collider
 
 @export_group("Lock & Key")
 @export var is_locked: bool = false:
@@ -31,8 +31,8 @@ enum OpenMode {
 		is_locked = val
 		notify_state_changed()
 
-@export var key_item_id: String = "" ## Benötigtes Item im Rucksack (z.B. 'key_rusty')
-@export var consume_key: bool = false ## Wird der Schlüssel beim Aufschließen verbraucht?
+@export var key_item_id: String = "" ## Required item in backpack (e.g., 'key_rusty')
+@export var consume_key: bool = false ## Is the key consumed when unlocking?
 @export var lock_conditions: Array[QuestCondition] = []:
 	set(val):
 		lock_conditions = val.duplicate(true)
@@ -42,24 +42,24 @@ enum OpenMode {
 		locked_message = val
 
 @export_group("Automatic Conditions")
-## Bedingungen, denen die Tür automatisch folgt (z.B. Zaun öffnet sich bei Flag-Änderung).
-## Standard leer = Tür verhält sich unverändert. Auswertung läuft bei Szenen-Start und Signalen (nicht pro Frame).
+## Conditions that the door follows automatically (e.g., fence opens on flag change).
+## Empty by default = door behaves unchanged. Evaluated on scene start and signals (not per frame).
 @export var auto_open_conditions: Array[QuestCondition] = []:
 	set(val):
 		auto_open_conditions = val.duplicate(true)
 
 @export_group("Prompts & Text")
-@export var open_prompt: String = "Öffnen":
+@export var open_prompt: String = "Open":
 	set(val):
 		open_prompt = val
 		notify_state_changed()
 
-@export var close_prompt: String = "Schließen":
+@export var close_prompt: String = "Close":
 	set(val):
 		close_prompt = val
 		notify_state_changed()
 
-@export var unlock_prompt: String = "Aufschließen":
+@export var unlock_prompt: String = "Unlock":
 	set(val):
 		unlock_prompt = val
 		notify_state_changed()
@@ -139,11 +139,11 @@ func get_prompt() -> String:
 
 func _can_player_unlock() -> bool:
 	var inv := _get_inventory()
-	# 1. Direkte Schlüssel-Prüfung
+	# 1. Direct key check
 	if not key_item_id.is_empty() and inv:
 		if inv.has_item(key_item_id, 1):
 			return true
-	# 2. Schloss-Bedingungen (ItemCondition, FlagCondition etc.)
+	# 2. Lock conditions (ItemCondition, FlagCondition, etc.)
 	if not lock_conditions.is_empty():
 		for cond in lock_conditions:
 			if cond and not cond.is_met(hub if hub else self):
@@ -155,7 +155,7 @@ func interact(player: Node) -> bool:
 	_resolve_hub()
 	_cache_initial_transform()
 
-	# 1. Schloss-Logik
+	# 1. Lock logic
 	if is_locked:
 		if _can_player_unlock():
 			is_locked = false
@@ -165,16 +165,16 @@ func interact(player: Node) -> bool:
 			_show_toast("🗝️", "UNLOCKED", "Door unlocked!")
 			if hub and hub.has_method("emit_object_event"):
 				hub.call("emit_object_event", &"unlocked", {"player": player, "source": self})
-			# Direkt aufschließen und öffnen
+			# Unlock and open immediately
 			open(true, player)
 			return true
 		else:
-			_show_toast("🔒", "VERSCHLOSSEN", locked_message)
+			_show_toast("🔒", "LOCKED", locked_message)
 			if hub and hub.has_method("emit_object_event"):
 				hub.call("emit_object_event", &"unlock_failed", {"player": player, "source": self})
 			return true
 
-	# 2. Öffnen / Schließen
+	# 2. Open / Close
 	if is_open:
 		if can_close:
 			close(true, player)
@@ -223,7 +223,7 @@ func toggle(animate: bool = true, player: Node = null) -> void:
 	else:
 		open(animate, player)
 
-## Remote-Schnittstellen für Trigger / Hebel / Schalter
+## Remote interfaces for triggers / levers / switches
 func activate() -> void:
 	open(true)
 
@@ -267,7 +267,7 @@ func _update_visual_and_collision(animate: bool) -> void:
 	var leaf := _get_leaf_node()
 	var col := _get_collider_node()
 
-	# Kollision anpassen
+	# Adjust collision
 	if col:
 		var should_disable := is_open and disable_collision_when_open
 		if col is CollisionShape3D or col is CollisionPolygon3D:

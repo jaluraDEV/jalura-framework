@@ -2,6 +2,6 @@
 class_name TalkObjective
 extends QuestObjective
 
-## Ziel: Sprich mit einem bestimmten NPC (z. B. für Botengänge oder Zwischenschritte).
+## Objective: Talk to a specific NPC (e.g. for errands or intermediate steps).
 
 @export var npc_id: String = ""

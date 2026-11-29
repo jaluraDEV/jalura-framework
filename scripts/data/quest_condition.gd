@@ -1,7 +1,7 @@
 @tool
 class_name QuestCondition
 extends Resource
-## Basisklasse für Voraussetzungen. Neue Bedingungen = neues Script, das is_met() überschreibt.
+## Base class for prerequisites. New conditions = new script overriding is_met().
 
 func is_met(_quest_manager: Node) -> bool:
 	return true

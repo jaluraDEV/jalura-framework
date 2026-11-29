@@ -92,14 +92,14 @@ func _redraw(gizmo: EditorNode3DGizmo) -> void:
 
 			var mat := get_material(mat_name, gizmo)
 			gizmo.add_lines(lines, mat, false)
-			print_rich("[color=yellow][b]🔗 [Jalura Gizmo][/b][/color] Verbindung aktiv: [b]%s[/b] ➔ [b]%s[/b] (Aktion: %s)" % [node.name, target_node.name, method])
+			print_rich("[color=yellow][b]🔗 [Jalura Gizmo][/b][/color] Link active: [b]%s[/b] ➔ [b]%s[/b] (Action: %s)" % [node.name, target_node.name, method])
 		else:
 			# Target node is missing/broken - draw a warning cross
 			var broken_lines := PackedVector3Array()
 			var broken_mat := get_material("link_broken", gizmo)
 			_append_broken_indicator(broken_lines, start_local)
 			gizmo.add_lines(broken_lines, broken_mat, false)
-			print_rich("[color=red][b]⚠️ [Jalura Gizmo][/b][/color] Ungültiges Ziel bei [b]%s[/b]: Pfad '%s' nicht gefunden!" % [node.name, str(target_path)])
+			print_rich("[color=red][b]⚠️ [Jalura Gizmo][/b][/color] Invalid target on [b]%s[/b]: path '%s' not found!" % [node.name, str(target_path)])
 
 
 func _append_marker(lines: PackedVector3Array, pos: Vector3, radius: float) -> void:

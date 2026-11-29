@@ -2,7 +2,7 @@
 class_name ItemCondition
 extends QuestCondition
 
-## Erfüllt, wenn der Spieler eine bestimmte Anzahl eines Items im Inventar hat.
+## Met when the player has a specific amount of an item in their inventory.
 
 @export var item_id: String = ""
 @export var required_count: int = 1

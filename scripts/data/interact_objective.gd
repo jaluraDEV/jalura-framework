@@ -2,6 +2,6 @@
 class_name InteractObjective
 extends QuestObjective
 
-## Ziel: Interagiere mit einem bestimmten Welt-Objekt (z. B. Baum, Hebel, Konsole).
+## Objective: Interact with a specific world object (e.g. tree, lever, console).
 
 @export var interactable_id: String = ""

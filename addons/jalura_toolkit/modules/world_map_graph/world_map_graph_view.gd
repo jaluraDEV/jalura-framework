@@ -2,9 +2,9 @@
 class_name WorldMapGraphView
 extends VBoxContainer
 
-## Visueller Weltkarten- & Wegenetz-Graph für Jalura.
-## Zeigt alle Dioramen/Szenen aus 'world_map.tres' als interaktive GraphNodes,
-## listet Spawns und Exits sauber auf und zeichnet begehbare Verbindungen.
+## Visual World Map & Path Network Graph for Jalura.
+## Displays all dioramas/scenes from 'world_map.tres' as interactive GraphNodes,
+## cleanly lists spawns and exits, and draws traversable connections.
 
 const Scanner = preload("res://addons/jalura_toolkit/modules/world_map_graph/world_map_scanner.gd")
 const WORLD_MAP_PATH = "res://resources/world/world_map.tres"
@@ -16,9 +16,9 @@ var status_label: Label
 var file_dialog: EditorFileDialog
 var world_map: WorldMap
 
-# Map von scene_id -> GraphNode
+# Map from scene_id -> GraphNode
 var _node_map: Dictionary = {}
-# Gespeicherte Positionen
+# Saved positions
 var _saved_layout: Dictionary = {}
 
 
@@ -97,14 +97,14 @@ func _setup_ui() -> void:
 	graph_edit.minimap_size = Vector2(200, 140)
 	graph_edit.show_grid = true
 
-	# Verbindungs-Signale
+	# Connection signals
 	graph_edit.connection_request.connect(_on_connection_request)
 	graph_edit.disconnection_request.connect(_on_disconnection_request)
 	graph_edit.end_node_move.connect(_on_end_node_move)
 
 	add_child(graph_edit)
 
-	# 3. FileDialog für neue Szenen
+	# 3. FileDialog for new scenes
 	file_dialog = EditorFileDialog.new()
 	file_dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
 	file_dialog.add_filter("*.tscn", "Godot Scenes")
@@ -113,20 +113,20 @@ func _setup_ui() -> void:
 	add_child(file_dialog)
 
 
-## Lädt die Weltkarte und baut den Graphen komplett auf
+## Loads the world map and builds the graph completely
 func load_and_build_graph() -> void:
 	if not graph_edit:
 		return
 	_node_map.clear()
 	graph_edit.clear_connections()
 
-	# Vorhandene Knoten entfernen
+	# Remove existing nodes
 	for child in graph_edit.get_children():
 		if child is GraphNode:
 			graph_edit.remove_child(child)
 			child.queue_free()
 
-	# Layout laden
+	# Load layout
 	_load_layout_file()
 
 	if not ResourceLoader.exists(WORLD_MAP_PATH):
@@ -138,7 +138,7 @@ func load_and_build_graph() -> void:
 		status_label.text = "❌ Error loading 'world_map.tres'!"
 		return
 
-	# Knoten für jede Szene erstellen
+	# Create nodes for each scene
 	var scenes_to_scan: Array[Dictionary] = []
 
 	for entry in world_map.scenes:
@@ -156,7 +156,7 @@ func load_and_build_graph() -> void:
 			"gnode": gnode
 		})
 
-	# Verbindungen anhand von target_scene_id & target_spawn_id knüpfen
+	# Connect using target_scene_id & target_spawn_id
 	_build_connections(scenes_to_scan)
 
 	status_label.text = "✔ %d Scenes loaded | 🔵 Spawns | 🟢 Open | 🟠 Locked 🔒" % scenes_to_scan.size()
@@ -170,7 +170,7 @@ func _create_scene_graph_node(entry: WorldMapEntry, scan_data: Dictionary) -> Gr
 	gnode.set_meta("scene_id", str(entry.scene_id))
 	gnode.set_meta("scene_path", entry.scene_path)
 
-	# Position aus gespeicherten Koordinaten oder Default
+	# Position from saved coordinates or default
 	var s_id := str(entry.scene_id)
 	if _saved_layout.has(s_id):
 		gnode.position_offset = Vector2(_saved_layout[s_id].get("x", 100), _saved_layout[s_id].get("y", 100))
@@ -179,7 +179,7 @@ func _create_scene_graph_node(entry: WorldMapEntry, scan_data: Dictionary) -> Gr
 
 	var slot_idx := 0
 
-	# 1. Header Row mit ID und Button "In 3D öffnen"
+	# 1. Header row with ID and "Open in 3D" button
 	var header_box := HBoxContainer.new()
 	var id_lbl := Label.new()
 	id_lbl.text = "ID: " + s_id
@@ -197,7 +197,7 @@ func _create_scene_graph_node(entry: WorldMapEntry, scan_data: Dictionary) -> Gr
 	gnode.set_slot(slot_idx, false, 0, Color.WHITE, false, 0, Color.WHITE)
 	slot_idx += 1
 
-	# Start-Szene Kennzeichnung
+	# Start scene badge
 	if world_map and world_map.start_scene_id == entry.scene_id:
 		var start_lbl := Label.new()
 		start_lbl.text = "⭐ START SCENE DIORAMA"
@@ -206,7 +206,7 @@ func _create_scene_graph_node(entry: WorldMapEntry, scan_data: Dictionary) -> Gr
 		gnode.set_slot(slot_idx, false, 0, Color.WHITE, false, 0, Color.WHITE)
 		slot_idx += 1
 
-	# 2. Eingänge (SpawnPoints)
+	# 2. Entrances (SpawnPoints)
 	var spawn_header := Label.new()
 	spawn_header.text = "--- 📍 ENTRANCES (%d) ---" % scan_data["spawns"].size()
 	spawn_header.modulate = Color(0.4, 0.7, 0.9)
@@ -234,12 +234,12 @@ func _create_scene_graph_node(entry: WorldMapEntry, scan_data: Dictionary) -> Gr
 			sp_box.add_child(sp_lbl)
 
 			gnode.add_child(sp_box)
-			# Linker Port aktiviert (Cyan für Eingänge)
+			# Left port enabled (Cyan for entrances)
 			gnode.set_slot(slot_idx, true, 0, Color(0.2, 0.85, 1.0), false, 0, Color.WHITE)
 			sp_box.set_meta("spawn_id", str(sp["spawn_id"]))
 			slot_idx += 1
 
-	# 3. Ausgänge (Exits / TransitionBehavior)
+	# 3. Exits (Exits / TransitionBehavior)
 	var exit_header := Label.new()
 	exit_header.text = "--- 🚪 EXITS (%d) ---" % scan_data["exits"].size()
 	exit_header.modulate = Color(0.4, 0.85, 0.5)
@@ -268,7 +268,7 @@ func _create_scene_graph_node(entry: WorldMapEntry, scan_data: Dictionary) -> Gr
 			ex_box.add_child(ex_lbl)
 
 			gnode.add_child(ex_box)
-			# Rechter Port aktiviert (Grün für offen, Orange für gesperrt)
+			# Right port enabled (Green for open, Orange for locked)
 			var port_col: Color = Color(1.0, 0.55, 0.15) if ex.get("is_locked", false) else Color(0.2, 1.0, 0.4)
 			gnode.set_slot(slot_idx, false, 0, Color.WHITE, true, 0, port_col)
 
@@ -279,7 +279,7 @@ func _create_scene_graph_node(entry: WorldMapEntry, scan_data: Dictionary) -> Gr
 	return gnode
 
 
-## Verbindet alle Ausgänge mit den entsprechenden Ziel-Spawns
+## Connects all exits to their corresponding target spawns
 func _build_connections(scene_items: Array[Dictionary]) -> void:
 	for item in scene_items:
 		var src_entry: WorldMapEntry = item["entry"]
@@ -295,7 +295,7 @@ func _build_connections(scene_items: Array[Dictionary]) -> void:
 
 			var dst_gnode: GraphNode = _node_map[target_id]
 
-			# 1. Ausgangs-Port ermitteln
+			# 1. Find output port
 			var from_slot := -1
 			for i in range(src_gnode.get_child_count()):
 				var c := src_gnode.get_child(i)
@@ -311,7 +311,7 @@ func _build_connections(scene_items: Array[Dictionary]) -> void:
 			if from_port == -1:
 				continue
 
-			# 2. Ziel-Spawn-Port ermitteln
+			# 2. Find target spawn port
 			var to_slot := -1
 			for i in range(dst_gnode.get_child_count()):
 				var c := dst_gnode.get_child(i)
@@ -320,10 +320,10 @@ func _build_connections(scene_items: Array[Dictionary]) -> void:
 						to_slot = i
 						break
 					elif target_sp.is_empty() and to_slot == -1:
-						to_slot = i # Erster verfügbarer Spawn als Fallback
+						to_slot = i # First available spawn as fallback
 
 			if to_slot == -1:
-				# Falls kein passender Spawn gefunden wurde, ersten Eingang wählen
+				# If no matching spawn was found, pick the first entrance
 				for i in range(dst_gnode.get_child_count()):
 					if dst_gnode.is_slot_enabled_left(i):
 						to_slot = i
@@ -357,7 +357,7 @@ func _get_input_port_for_slot(gnode: GraphNode, target_slot: int) -> int:
 	return port
 
 
-## Manuelle Verbindung durch User im Graph
+## Manual connection by user in graph
 func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	var src_node := graph_edit.get_node_or_null(NodePath(str(from_node))) as GraphNode
 	var dst_node := graph_edit.get_node_or_null(NodePath(str(to_node))) as GraphNode
@@ -371,7 +371,7 @@ func _on_connection_request(from_node: StringName, from_port: int, to_node: Stri
 	print_rich("[color=green][b]✔ [World Map][/b][/color] Graph connection created: %s ➔ %s" % [src_id, dst_id])
 
 
-## Manuelle Trennung durch User
+## Manual disconnection by user
 func _on_disconnection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	graph_edit.disconnect_node(from_node, from_port, to_node, to_port)
 

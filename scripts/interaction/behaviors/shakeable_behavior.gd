@@ -2,9 +2,9 @@
 class_name ShakeableBehavior
 extends ObjectBehavior
 
-## Baustein: Schüttelbares Welt-Objekt (z. B. Apfelbäume, Sträucher, Kisten, Automaten).
-## Verwaltet Schüttel-Wobble-Animationen, konfigurierbare Drops, Cooldowns,
-## Maximum pro Spielstand, Events ('shaken', 'depleted') und Persistenz.
+## Behavior: Shakeable world object (e.g., apple trees, bushes, crates, vending machines).
+## Manages shake wobble animations, configurable drops, cooldowns,
+## maximum per savegame, events ('shaken', 'depleted'), and persistence.
 
 @export_group("Drop Settings")
 @export var drop_item_data: ItemData:
@@ -24,14 +24,14 @@ extends ObjectBehavior
 		drop_amount = maxi(1, val)
 		notify_state_changed()
 
-## Maximale Anzahl Drops pro Spielstand (-1 oder 0 für unendlich)
+## Maximum number of drops per savegame (-1 or 0 for unlimited)
 @export var max_drops: int = 1:
 	set(val):
 		max_drops = val
 		_check_depleted_state()
 		notify_state_changed()
 
-## Szene des fallenden Drops (Standard: pickable_item.tscn)
+## Scene of the falling drop (default: pickable_item.tscn)
 @export var drop_scene: PackedScene = preload("res://scenes/objects/pickable_item.tscn")
 
 @export_group("Shake & Cooldown")
@@ -53,13 +53,13 @@ extends ObjectBehavior
 		depleted_toast_text = val
 
 @export_group("Node References")
-## Node3D, das beim Schütteln wackelt (z. B. Krone/Visual)
+## Node3D that wobbles when shaken (e.g., crown/visual)
 @export var visual_node_path: NodePath
 
-## Optionaler Node3D Startpunkt für fallende Früchte
+## Optional Node3D start point for falling fruits
 @export var drop_spawn_point_path: NodePath
 
-## Optionale sichtbare Früchte im Baum, die ausgeblendet werden, sobald der Baum leer ist
+## Optional visible fruits in the tree that are hidden as soon as the tree is empty
 @export var hanging_mesh_path: NodePath
 
 @export var priority: int = 10
@@ -105,7 +105,7 @@ func interact(player: Node) -> bool:
 		return true
 
 	if is_depleted:
-		_show_toast("🍃", "LEER", depleted_toast_text)
+		_show_toast("🍃", "EMPTY", depleted_toast_text)
 		return true
 
 	var now := Time.get_ticks_msec() / 1000.0
@@ -116,10 +116,10 @@ func interact(player: Node) -> bool:
 	_is_shaking = true
 	shakes_count += 1
 
-	# 1. Schüttel-Wobble Animation auf dem Ziel-Visual abspielen
+	# 1. Play shake wobble animation on target visual
 	_play_shake_animation()
 
-	# 2. Prüfen, ob noch Drops verfügbar sind
+	# 2. Check if drops are still available
 	var spawned_this_time := false
 	if max_drops <= 0 or drops_spawned < max_drops:
 		drops_spawned += 1
@@ -135,7 +135,7 @@ func interact(player: Node) -> bool:
 					"source": self
 				})
 
-	# 3. 'shaken' Event feuern
+	# 3. Emit 'shaken' event
 	if hub and hub.has_method("emit_object_event"):
 		hub.call("emit_object_event", &"shaken", {
 			"player": player,
@@ -146,7 +146,7 @@ func interact(player: Node) -> bool:
 			"dropped": spawned_this_time
 		})
 
-	# 4. Zustand persistieren
+	# 4. Persist state
 	if hub and hub.has_method("_save_state_to_manager"):
 		hub.call("_save_state_to_manager")
 
@@ -184,7 +184,7 @@ func _spawn_falling_drop(player: Node = null) -> void:
 	if not drop_inst:
 		return
 
-	# Item-Definitionen übertragen
+	# Transfer item definitions
 	if "item_data" in drop_inst and drop_item_data:
 		drop_inst.item_data = drop_item_data
 	if "item_id" in drop_inst:
@@ -196,7 +196,7 @@ func _spawn_falling_drop(player: Node = null) -> void:
 
 	drop_inst.add_to_group("dynamic_ground_pickups")
 
-	# In Eltern-Szene oder Szenenwurzel einhängen
+	# Attach to parent scene or scene root
 	var parent_node := get_parent()
 	if not parent_node:
 		parent_node = get_tree().current_scene
@@ -207,14 +207,14 @@ func _spawn_falling_drop(player: Node = null) -> void:
 	var hub_3d := _get_hub_3d()
 	var hub_pos: Vector3 = hub_3d.global_position if hub_3d else Vector3.ZERO
 
-	# Startposition bestimmen
+	# Determine start position
 	var drop_start := hub_pos + Vector3(0, 3.4, 0)
 	if not drop_spawn_point_path.is_empty():
 		var sp := get_node_or_null(drop_spawn_point_path) as Node3D
 		if sp:
 			drop_start = sp.global_position
 
-	# Zielposition Richtung Spieler berechnen
+	# Calculate target position toward player
 	var drop_dir := Vector3(0.5, 0.0, 0.8).normalized()
 	var offset_dist := 1.8
 	if player is Node3D:
@@ -231,7 +231,7 @@ func _spawn_falling_drop(player: Node = null) -> void:
 	var jitter := Vector3(randf_range(-0.15, 0.15), 0.0, randf_range(-0.15, 0.15))
 	var drop_target := hub_pos + (drop_dir * offset_dist) + jitter
 
-	# Raycast nach unten zur Terrain-Bodenhöhe
+	# Raycast downward to terrain ground height
 	var ground_y := hub_pos.y
 	if hub_3d and hub_3d.is_inside_tree():
 		var space_state := hub_3d.get_world_3d().direct_space_state
@@ -245,7 +245,7 @@ func _spawn_falling_drop(player: Node = null) -> void:
 			ground_y = result.position.y
 	drop_target.y = ground_y
 
-	# Fall-Animation über drop_from ausführen
+	# Execute fall animation via drop_from
 	if drop_inst.has_method("drop_from"):
 		drop_inst.call("drop_from", drop_start, drop_target)
 	else:

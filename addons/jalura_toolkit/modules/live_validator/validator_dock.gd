@@ -46,8 +46,8 @@ func _build_ui() -> void:
 	toolbar.add_child(btn_check_world)
 
 	btn_auto_fix = Button.new()
-	btn_auto_fix.text = "⚡ Auto-Fix: Eindeutige IDs"
-	btn_auto_fix.tooltip_text = "Vergibt automatisch saubere, eindeutige object_ids an Objekte mit leeren oder doppelten IDs."
+	btn_auto_fix.text = "⚡ Auto-Fix: Unique IDs"
+	btn_auto_fix.tooltip_text = "Automatically assigns clean, unique object_ids to objects with empty or duplicate IDs."
 	btn_auto_fix.pressed.connect(_on_auto_fix_pressed)
 	toolbar.add_child(btn_auto_fix)
 
@@ -60,7 +60,7 @@ func _build_ui() -> void:
 	toolbar.add_child(lbl_filter)
 
 	opt_filter = OptionButton.new()
-	opt_filter.add_item("Alle Meldungen", 0)
+	opt_filter.add_item("All Messages", 0)
 	opt_filter.add_item("Errors only (🔴)", 1)
 	opt_filter.add_item("Warnings only (🟡)", 2)
 	opt_filter.item_selected.connect(func(_idx): _refresh_tree_view())
@@ -114,7 +114,7 @@ func _on_auto_fix_pressed() -> void:
 	if fixed > 0:
 		print_rich("[color=green][b]✔ [Jalura Toolkit][/b][/color] %d object_ids successfully repaired." % fixed)
 		run_scene_validation(edited_root)
-		lbl_status.text = "%d object_ids wurden automatisch repariert und eindeutig gemacht!" % fixed
+		lbl_status.text = "%d object_ids were automatically repaired and made unique!" % fixed
 		lbl_status.add_theme_color_override("font_color", Color(0.2, 0.9, 0.4))
 	else:
 		lbl_status.text = "All object_ids are already unique – no fix needed."
@@ -264,7 +264,7 @@ func _refresh_tree_view() -> void:
 		var empty_item := tree_results.create_item(root)
 		empty_item.set_text(0, "🟢 OK")
 		empty_item.set_text(1, "-")
-		empty_item.set_text(2, "Keine Diagnose-Meldungen vorhanden.")
+		empty_item.set_text(2, "No diagnostic messages found.")
 		empty_item.set_custom_color(0, Color(0.3, 0.9, 0.4))
 
 
@@ -329,7 +329,7 @@ static func _find_all_interactive_objects(node: Node) -> Array[InteractiveObject
 
 
 static func _extract_node_path_from_msg(msg: String) -> String:
-	# Extrahiert Text zwischen einfachen Anführungszeichen, z. B. Objekt 'Chest_1' hat...
+	# Extracts text between single quotes, e.g. Object 'Chest_1' has...
 	var start := msg.find("'")
 	if start >= 0:
 		var end := msg.find("'", start + 1)

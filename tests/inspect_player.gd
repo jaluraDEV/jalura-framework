@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Prüft, ob der Player im Baum ankommt und Animationen mitbringt.
-## Aufruf: godot --headless --path . -s res://tests/inspect_player.gd
+## Checks whether the Player enters the scene tree and has animations.
+## Usage: godot --headless --path . -s res://tests/inspect_player.gd
 
 const SCENE: String = "res://tests/player_runtime.tscn"
 
@@ -9,7 +9,7 @@ const SCENE: String = "res://tests/player_runtime.tscn"
 func _init() -> void:
 	var packed := load(SCENE) as PackedScene
 	if packed == null:
-		printerr("Szene nicht ladbar")
+		printerr("Failed to load scene")
 		quit(1)
 		return
 
@@ -23,22 +23,22 @@ func _init() -> void:
 
 	var player := instance.get_node_or_null("Player")
 	if player == null:
-		printerr("Kein Player-Knoten")
+		printerr("No Player node found")
 		quit(1)
 		return
 
-	print("Player-Klasse: ", player.get_class(), " / Skript: ", player.get_script().resource_path if player.get_script() else "-")
-	print("Position nach 2 Physik-Frames: ", player.global_position)
-	print("Kinder: ", player.get_children().map(func(c): return c.name))
+	print("Player class: ", player.get_class(), " / Script: ", player.get_script().resource_path if player.get_script() else "-")
+	print("Position after 2 physics frames: ", player.global_position)
+	print("Children: ", player.get_children().map(func(c): return c.name))
 
 	var anim := player.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim == null:
-		printerr("Kein AnimationPlayer gefunden")
+		printerr("No AnimationPlayer found")
 		quit(1)
 		return
 
 	var names := anim.get_animation_list()
-	print("Animationen: ", names.size())
+	print("Animations: ", names.size())
 	for n in names.slice(0, 10):
 		print("  - ", n)
 

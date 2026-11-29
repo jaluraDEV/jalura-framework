@@ -2,12 +2,12 @@
 class_name ReadableBehavior
 extends ObjectBehavior
 
-## Baustein: Lesbar (z. B. für Schilder, Briefe, Anschlagtafeln).
-## Öffnet beim Interagieren das HUD-Dialogsystem und feuert das Event "read".
+## Behavior: Readable (e.g., for signs, letters, notice boards).
+## Opens the HUD dialogue system on interaction and emits the "read" event.
 
 @export_group("Contents")
-@export var title: String = "Hinweisschild"
-@export_multiline var lines: Array[String] = ["Hier steht ein wichtiger Hinweis."]:
+@export var title: String = "Signpost"
+@export_multiline var lines: Array[String] = ["There is an important notice here."]:
 	set(val):
 		var typed_lines: Array[String] = []
 		for item in val:
@@ -16,7 +16,7 @@ extends ObjectBehavior
 		notify_state_changed()
 
 @export_group("Interaction")
-@export var prompt_text: String = "Lesen":
+@export var prompt_text: String = "Read":
 	set(val):
 		prompt_text = val
 		notify_state_changed()
@@ -71,5 +71,5 @@ func load_save_state(state: Dictionary) -> void:
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := super._get_configuration_warnings()
 	if lines.is_empty():
-		warnings.append("ReadableBehavior hat keine Textzeilen (lines).")
+		warnings.append("ReadableBehavior has no text lines (lines).")
 	return warnings

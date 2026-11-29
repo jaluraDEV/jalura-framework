@@ -15,7 +15,7 @@ script = ExtResource("1_item")
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("2_interactable")
-prompt_text = "Aufheben"
+prompt_text = "Pick up"
 action_key = "E"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]

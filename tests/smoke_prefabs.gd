@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Rauchtest: lädt und instanziiert alle Prefabs und Einzelszenen.
-## Aufruf: godot --headless --path . -s res://tests/smoke_prefabs.gd
+## Smoke test: loads and instantiates all prefabs and standalone scenes.
+## Usage: godot --headless --path . -s res://tests/smoke_prefabs.gd
 
 const PREFAB_DIRS: Array[String] = ["res://scenes/objects", "res://scenes/ui", "res://scenes/items"]
 const SINGLE_SCENES: Array[String] = ["res://scenes/player.tscn", "res://scenes/demo/demo_level.tscn", "res://scenes/demo/ship_cabin.tscn"]
@@ -33,5 +33,5 @@ func _init() -> void:
 		print("OK   ", path.get_file())
 		instance.free()
 
-	print("Szenen geprüft: %d, fehlgeschlagen: %d" % [checked, failed])
+	print("Scenes checked: %d, failed: %d" % [checked, failed])
 	quit(1 if failed > 0 else 0)

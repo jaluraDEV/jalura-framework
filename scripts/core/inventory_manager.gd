@@ -1,11 +1,11 @@
 extends Node
 
-## Datengetriebenes Inventarsystem.
-## Scannt rekursiv `res://resources/items/` nach ItemData-Ressourcen (.tres/.res).
-## Neue Items kommen ohne Code dazu: Datei anlegen, fertig.
+## Data-driven inventory system.
+## Recursively scans `res://resources/items/` for ItemData resources (.tres/.res).
+## New items require no code: just create a resource file and you're done.
 ##
-## Energie ist ein eigener Zähler und unabhängig vom Rucksack. Ein Item mit
-## `is_currency = true` und `currency_attribute = "energy"` speist ihn mit.
+## Energy is a separate counter independent of the backpack. An item with
+## `is_currency = true` and `currency_attribute = "energy"` feeds into it.
 
 signal item_added(item_id: String, count: int, total: int)
 signal item_removed(item_id: String, count: int, total: int)
@@ -20,9 +20,9 @@ var _items: Dictionary = {}          # item_id -> count
 var _item_registry: Dictionary = {}  # item_id -> ItemData
 var _energy: int = 0
 
-## 0 = unbegrenzt, > 0 = Slot-Begrenzung
+## 0 = unlimited, > 0 = slot limit
 var max_slots: int = 0
-## Wenn true, werden alle regulären Items abgewiesen (Rucksack gilt als voll).
+## If true, all regular items are rejected (backpack is considered full).
 var force_full: bool = false
 
 
@@ -35,7 +35,7 @@ func _ready() -> void:
 		load_all_items()
 
 
-## Lädt alle ItemData-Ressourcen aus dem Ressourcenordner (rekursiv).
+## Loads all ItemData resources from the resources folder (recursively).
 func load_all_items() -> void:
 	_load_items_from_folder(ITEMS_DIR)
 	_ensure_default_items()
@@ -61,7 +61,7 @@ func _load_items_from_folder(dir_path: String) -> void:
 			var full_path := dir_path + "/" + file_name
 			var res = load(full_path)
 			if res is ItemData:
-				# Ohne gepflegte ID zählt der Dateiname.
+				# Without a configured ID, the filename is used.
 				if res.id.is_empty():
 					res.id = file_name.get_basename()
 				register_item(res)
@@ -72,7 +72,7 @@ func _ensure_default_items() -> void:
 	if not _item_registry.has("glider"):
 		var glider := ItemData.new()
 		glider.id = "glider"
-		glider.name = "Gleitschirm"
+		glider.name = "Glider"
 		glider.description = "Allows the player to glide through the air!"
 		if ResourceLoader.exists("res://assets/chars/extras/glider.glb"):
 			glider.model_scene = load("res://assets/chars/extras/glider.glb")
@@ -86,7 +86,7 @@ func _ensure_default_items() -> void:
 	if not _item_registry.has("rail_shoe"):
 		var shoe := ItemData.new()
 		shoe.id = "rail_shoe"
-		shoe.name = "Rail-Schuhe"
+		shoe.name = "Rail Shoes"
 		shoe.description = "Special shoes with reinforced soles! Allows grinding along rails."
 		if ResourceLoader.exists("res://assets/chars/extras/rail_shoe.glb"):
 			shoe.model_scene = load("res://assets/chars/extras/rail_shoe.glb")
@@ -101,7 +101,7 @@ func _ensure_default_items() -> void:
 		var flash := ItemData.new()
 		flash.id = "flashlight"
 		flash.name = "Flashlight"
-		flash.description = "Eine robuste Kastenlampe mit Metallgriff. Erhellt dunkle Ecken auf Knopfdruck [F]."
+		flash.description = "A sturdy box lantern with a metal handle. Illuminates dark corners at the press of a button [F]."
 		if ResourceLoader.exists("res://assets/items/alte_lampe/alte_lampe.glb"):
 			flash.model_scene = load("res://assets/items/alte_lampe/alte_lampe.glb")
 		flash.category = ItemData.Category.TOOL
@@ -114,8 +114,8 @@ func _ensure_default_items() -> void:
 	if not _item_registry.has("battery"):
 		var battery := ItemData.new()
 		battery.id = "battery"
-		battery.name = "Batterie"
-		battery.description = "Eine geladene Energie-Batterie. Speist Barnabys Energie-Anzeige."
+		battery.name = "Battery"
+		battery.description = "A charged energy battery. Powers Barnaby's energy gauge."
 		battery.category = ItemData.Category.CURRENCY
 		battery.max_stack = 999
 		battery.is_currency = true
@@ -192,7 +192,7 @@ func get_used_slots() -> int:
 	var count := 0
 	for id in _items.keys():
 		var data := get_item_data(id)
-		# Währungen und Ausrüstung (Tools) belegen keinen regulären Asservaten-Slot.
+		# Currencies and equipment (tools) do not occupy a regular evidence/item slot.
 		if data and (data.is_currency or data.category == ItemData.Category.TOOL):
 			continue
 		if id in EQUIPMENT_IDS:
@@ -209,7 +209,7 @@ func can_add_item(item_id: String, count: int = 1) -> bool:
 	var max_stack: int = item_data.max_stack if item_data else 999
 	var current: int = _items.get(item_id, 0)
 
-	# Währungen und Ausrüstungs-Tools werden immer akzeptiert (belegen keinen Asservaten-Slot).
+	# Currencies and equipment tools are always accepted (do not occupy an evidence/item slot).
 	if item_data and (item_data.is_currency or item_data.category == ItemData.Category.TOOL):
 		return (current + count) <= max_stack
 	if item_id in EQUIPMENT_IDS:
@@ -284,7 +284,7 @@ func get_all_items() -> Dictionary:
 	return _items.duplicate()
 
 
-## Prüft, ob ein Item den Energie-Zähler speist.
+## Checks whether an item feeds the energy counter.
 func _is_energy_item(item_data: ItemData) -> bool:
 	return item_data != null and item_data.is_currency and item_data.currency_attribute == "energy"
 

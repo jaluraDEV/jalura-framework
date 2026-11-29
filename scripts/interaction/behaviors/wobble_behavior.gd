@@ -2,21 +2,21 @@
 class_name WobbleBehavior
 extends ObjectBehavior
 
-## Baustein: Wackel-/Deko-Objekte (WobbleBehavior).
-## Reine Optik für lebendige Welten (Büsche, Fässer, Schilder, Straßenlaternen).
-## Reagiert elastisch, wenn der Spieler dagegenläuft oder die Interaktions-Taste drückt.
+## Behavior: Wobble/Decorative objects (WobbleBehavior).
+## Purely visual for lively worlds (bushes, barrels, signs, street lamps).
+## Reacts elastically when the player bumps into it or presses the interaction key.
 
 signal wobbled(player: Node)
 
 @export_group("Wobble Properties")
-@export var wobble_angle: float = 14.0 ## Maximaler Neigungswinkel in Grad
-@export var wobble_duration: float = 0.45 ## Dauer der elastischen Abklingphase
-@export var wobble_on_contact: bool = true ## Reagiert auf physischen Kontakt / Dagegenlaufen
-@export var contact_radius: float = 1.05 ## Erkennungsradius für Berührung
+@export var wobble_angle: float = 14.0 ## Maximum tilt angle in degrees
+@export var wobble_duration: float = 0.45 ## Duration of the elastic decay phase
+@export var wobble_on_contact: bool = true ## Reacts to physical contact / bumping into it
+@export var contact_radius: float = 1.05 ## Detection radius for contact
 
 @export_group("Interaction")
-@export var can_interact_with_key: bool = true ## Erlaubt Taste [E] zum manuellen Anstupsen
-@export var prompt_text: String = "Anstupsen":
+@export var can_interact_with_key: bool = true ## Allows [E] key for manual nudging
+@export var prompt_text: String = "Nudge":
 	set(val):
 		prompt_text = val
 		notify_state_changed()
@@ -73,7 +73,7 @@ func _setup_contact_area() -> void:
 	_contact_area = Area3D.new()
 	_contact_area.name = "WobbleContactDetector"
 	_contact_area.collision_layer = 0
-	_contact_area.collision_mask = 2 # Spieler Layer
+	_contact_area.collision_mask = 2 # Player layer
 
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
@@ -109,7 +109,7 @@ func interact(player: Node) -> bool:
 	wobble(wobble_angle, player)
 	return true
 
-## Löst das elastische Wackeln aus
+## Triggers the elastic wobble
 func wobble(angle_deg: float = 0.0, from_source: Node = null) -> void:
 	var target := _get_target_node()
 	if not target or not is_inside_tree():
@@ -122,14 +122,14 @@ func wobble(angle_deg: float = 0.0, from_source: Node = null) -> void:
 	var angle := angle_deg if angle_deg != 0.0 else wobble_angle
 	var rad := deg_to_rad(angle)
 
-	# Richtung berechnen (weg von Quelle, z. B. Spieler)
+	# Calculate direction (away from source, e.g. player)
 	var tilt_axis := Vector3(-1.0, 0.0, 0.0)
 	if from_source and from_source is Node3D:
 		var diff: Vector3 = target.global_position - (from_source as Node3D).global_position
 		diff.y = 0.0
 		if diff.length_squared() > 0.001:
 			var push_dir := diff.normalized()
-			# Kippt das Objekt exakt in Schubrichtung 'push_dir' weg
+			# Tilts the object away exactly in the push direction 'push_dir'
 			tilt_axis = Vector3(push_dir.z, 0.0, -push_dir.x)
 
 	wobbled.emit(from_source)

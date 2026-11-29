@@ -1,19 +1,19 @@
 extends Node3D
 class_name PickableItem
 
-## Universelles, datengetriebenes Welt-Item.
-## Kann als Szene in jedem Level platziert werden:
-## Einfach ein ItemData (.tres) zuweisen (oder item_id eingeben).
+## Universal, data-driven world item.
+## Can be placed as a scene in any level:
+## Simply assign an ItemData (.tres) (or enter item_id).
 
 @export_group("Item Definition")
-@export var item_data: ItemData             ## Primäre Ressource. Wenn gesetzt, bestimmt sie alles automatisch!
-@export var item_id: String = ""       ## Fallback/ID-Referenz
-@export var item_count: int = 1             ## Anzahl, die ins Inventar wandert
-@export var unique_id: String = ""          ## Eindeutige ID für Speichern/Laden (wird nie wieder gespawnt)
+@export var item_data: ItemData             ## Primary resource. When set, it determines everything automatically!
+@export var item_id: String = ""       ## Fallback/ID reference
+@export var item_count: int = 1             ## Amount that goes into the inventory
+@export var unique_id: String = ""          ## Unique ID for saving/loading (will never spawn again)
 
 @export_group("Behavior & Visuals")
-@export var prompt_text: String = ""        ## Leer = dynamisch "%s aufheben"
-@export var auto_bob: bool = true           ## Sanftes Schweben und Rotieren
+@export var prompt_text: String = ""        ## Empty = dynamically "Pick up %s"
+@export var auto_bob: bool = true           ## Gentle floating and rotating
 
 @onready var visual: Node3D = $Visual
 @onready var interactable: Interactable = $Interactable
@@ -31,7 +31,7 @@ func _ready() -> void:
 	if unique_id.is_empty():
 		unique_id = "item_" + str(get_path()).replace("/root/", "").replace("/", "_")
 	
-	# SaveManager Prüfung: Bereits in diesem Savefile aufgesammelt?
+	# SaveManager check: Already collected in this savefile?
 	var sm = get_node_or_null("/root/SaveManager")
 	if sm and sm.is_world_item_collected(unique_id):
 		queue_free()
@@ -42,7 +42,7 @@ func _ready() -> void:
 	if interactable:
 		var display_name := item_data.name if item_data else item_id
 		if prompt_text.is_empty():
-			interactable.prompt_text = "%s aufheben" % display_name
+			interactable.prompt_text = "Pick up %s" % display_name
 		else:
 			interactable.prompt_text = prompt_text
 		interactable.action_key = "E"
@@ -59,18 +59,18 @@ func _resolve_item_definition() -> void:
 		item_data = inv.get_item_data(item_id)
 
 func _setup_visuals() -> void:
-	# Falls kein Mesh vorhanden ist, aber das Item ein Model hat, automatisch instanziieren
+	# If no mesh is present, but the item has a model, instantiate it automatically
 	if visual and visual.get_child_count() == 0 and item_data and item_data.model_scene:
 		var inst := item_data.model_scene.instantiate()
 		visual.add_child(inst)
 
-	# Modell-Größe und Boden-Abstand automatisch normalisieren (verhindert Clipping z.B. bei rail_shoe.glb)
+	# Automatically normalize model size and ground offset (prevents clipping e.g. for rail_shoe.glb)
 	if visual:
 		for child in visual.get_children():
 			if child is Node3D and not (child is Light3D):
 				_normalize_visual_model(child as Node3D)
 
-	# Clutter-Gruppe für Entfernungs-Culling hinzufügen
+	# Add clutter group for distance culling
 	for geom in find_children("*", "GeometryInstance3D", true, false):
 		geom.add_to_group("clutter")
 
@@ -107,7 +107,7 @@ func _normalize_visual_model(inst: Node3D) -> void:
 
 	var center := aabb.get_center()
 	var min_y := aabb.position.y
-	# Zentriere X/Z und hebe die Unterkante sauber leicht über den Ursprung an
+	# Center X/Z and raise the bottom edge cleanly slightly above the origin
 	inst.position = Vector3(-center.x * s, -min_y * s + 0.12, -center.z * s)
 		
 
@@ -204,4 +204,4 @@ func _show_pickup_toast() -> void:
 				msg = "Flashlight equipped! Press [F] for light."
 		hud.call("show_toast", "⚙️", "EQUIPMENT OBTAINED", msg)
 	else:
-		hud.call("show_toast", "🎁", "ERHALTEN", "%dx %s erhalten!" % [item_count, display_name])
+		hud.call("show_toast", "🎁", "OBTAINED", "Obtained %dx %s!" % [item_count, display_name])

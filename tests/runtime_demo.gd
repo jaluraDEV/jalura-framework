@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Lädt das Demo-Level in einen echten Baum und prüft Aufbau und Objekte.
-## Aufruf: godot --headless --path . -s res://tests/runtime_demo.gd
+## Loads the demo level into a real scene tree and verifies layout and objects.
+## Usage: godot --headless --path . -s res://tests/runtime_demo.gd
 
 const SCENE: String = "res://scenes/demo/demo_level.tscn"
 
@@ -9,7 +9,7 @@ const SCENE: String = "res://scenes/demo/demo_level.tscn"
 func _init() -> void:
 	var packed := load(SCENE) as PackedScene
 	if packed == null:
-		printerr("Demo-Level nicht ladbar")
+		printerr("Failed to load demo level")
 		quit(1)
 		return
 
@@ -26,10 +26,10 @@ func _init() -> void:
 	var pickups := level.find_children("*", "PickableItem", true, false)
 
 	print("Player: ", player != null, " | HUD: ", hud != null)
-	print("Statische Körper: ", bodies.size())
+	print("Static bodies: ", bodies.size())
 	print("Pickups: ", pickups.size())
 	if player:
-		print("Player-Position: ", player.global_position)
+		print("Player position: ", player.global_position)
 	if pickups.size() > 0:
 		print("Pickup-Item: ", pickups[0].get("item_id"))
 

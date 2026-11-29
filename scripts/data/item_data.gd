@@ -2,48 +2,48 @@
 class_name ItemData
 extends Resource
 
-## Datengetriebene Definition eines Gegenstands im Spiel.
-## Kann als .tres-Datei im Ordner res://resources/items/ abgelegt werden
-## und wird vom InventoryManager automatisch zur Laufzeit erkannt.
+## Data-driven definition of an in-game item.
+## Can be placed as a .tres file in res://resources/items/
+## and is automatically detected by InventoryManager at runtime.
 
 enum Category {
-	GENERAL = 0,     ## Allgemeine Gegenstände
-	CONSUMABLE = 1,  ## Essen, Trinken, Snacks (z. B. Apfel, Fisch)
-	KEY_ITEM = 2,    ## Schlüssel-Gegenstände & Quest-Items
-	CURRENCY = 3,    ## Währungen (z. B. Batterie, Münzen)
-	TOOL = 4,        ## Werkzeuge & Ausrüstung (z. B. Laterne, Angel)
-	COLLECTIBLE = 5  ## Sammlerstücke & Schätze
+	GENERAL = 0,     ## General items
+	CONSUMABLE = 1,  ## Food, drinks, snacks (e.g. apple, fish)
+	KEY_ITEM = 2,    ## Key items & quest items
+	CURRENCY = 3,    ## Currencies (e.g. battery, coins)
+	TOOL = 4,        ## Tools & equipment (e.g. lantern, fishing rod)
+	COLLECTIBLE = 5  ## Collectibles & treasures
 }
 
 @export_group("Basic Info")
-@export var id: String = ""              ## Eindeutige ID (z.B. "apple"). Falls leer, wird der Dateiname genutzt!
-@export var name: String = ""            ## Anzeigename (z.B. "Saftiger Apfel")
-@export_multiline var description: String = "" ## Beschreibung für Inventar-Detailansicht
-@export var icon: Texture2D              ## 2D-Icon für Slots und HUD
-@export var model_scene: PackedScene     ## 3D-Modell (GLB/TSCN) für 3D-Inventarvorschau & Drop in die Welt
+@export var id: String = ""              ## Unique ID (e.g. "apple"). If empty, the filename is used!
+@export var name: String = ""            ## Display name (e.g. "Juicy Apple")
+@export_multiline var description: String = "" ## Description for inventory detail view
+@export var icon: Texture2D              ## 2D icon for slots and HUD
+@export var model_scene: PackedScene     ## 3D model (GLB/TSCN) for 3D inventory preview & world drop
 
 @export_group("Properties")
 @export var category: Category = Category.GENERAL
-@export var max_stack: int = 99          ## Maximale Stapelgröße
-@export var is_currency: bool = false    ## Ob dieses Item als Energie/Währung zählt
-@export var currency_attribute: String = "energy" ## Welches Manager-Attribut synchronisiert werden soll
-@export var value: int = 1               ## Münz- oder Tauschwert
-@export var can_drop: bool = true        ## Kann das Item abgelegt werden
+@export var max_stack: int = 99          ## Maximum stack size
+@export var is_currency: bool = false    ## Whether this item counts as energy/currency
+@export var currency_attribute: String = "energy" ## Which manager attribute should be synchronized
+@export var value: int = 1               ## Coin or trade value
+@export var can_drop: bool = true        ## Whether the item can be dropped
 
 @export_group("Audio & Feedback")
-@export var sound_pickup: AudioStream    ## Optionaler individueller Pickup-Sound
+@export var sound_pickup: AudioStream    ## Optional custom pickup sound
 
 func get_category_name() -> String:
 	match category:
 		Category.CONSUMABLE:
-			return "Proviant"
+			return "Consumable"
 		Category.KEY_ITEM:
-			return "Wichtiges Item"
+			return "Key Item"
 		Category.CURRENCY:
 			return "Currency"
 		Category.TOOL:
-			return "Werkzeug"
+			return "Tool"
 		Category.COLLECTIBLE:
 			return "Collectible"
 		_:
-			return "Gegenstand"
+			return "Item"

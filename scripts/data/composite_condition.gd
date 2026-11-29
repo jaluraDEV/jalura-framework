@@ -1,11 +1,11 @@
 class_name CompositeCondition
 extends QuestCondition
 
-## Verknüpft mehrere Bedingungen logisch miteinander (AND = Alle, OR = Mindestens eine).
+## Combines multiple conditions logically (AND = all, OR = at least one).
 
 enum Mode {
-	AND = 0, ## Alle Unterbedingungen müssen erfüllt sein
-	OR = 1   ## Mindestens eine Unterbedingung muss erfüllt sein
+	AND = 0, ## All sub-conditions must be met
+	OR = 1   ## At least one sub-condition must be met
 }
 
 @export var mode: Mode = Mode.AND

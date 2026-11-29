@@ -1,7 +1,7 @@
 class_name ObjectEvents
 extends RefCounted
 
-## Standardisierte Konstanten für Objekt-Events im Barnaby Weltobjekt-System.
+## Standardized constants for object events in the Barnaby world object system.
 
 const READ: StringName = &"read"
 const OPENED: StringName = &"opened"

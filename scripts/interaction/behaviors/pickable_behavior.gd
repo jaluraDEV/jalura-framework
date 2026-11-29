@@ -2,9 +2,9 @@
 class_name PickableBehavior
 extends ObjectBehavior
 
-## Baustein: Aufsammelbares Welt-Item (Pickable).
-## Unterstützt beliebige Items via ItemData oder ID, Mengen, Verschwinden ja/nein,
-## Schwebel-Animation (Bobbing), Inventar-Voll-Prüfung, Events und Persistenz.
+## Behavior: Pickable world item (Pickable).
+## Supports any items via ItemData or ID, amounts, disappear yes/no,
+## bobbing animation, inventory-full check, events, and persistence.
 
 @export_group("Item Definition")
 @export var item_data: ItemData:
@@ -25,20 +25,20 @@ extends ObjectBehavior
 		notify_state_changed()
 
 @export_group("Behavior & Visuals")
-## Ob das Objekt nach dem Aufsammeln verschwindet (Standard: true)
+## Whether the object disappears after being picked up (default: true)
 @export var disappear_on_pickup: bool = true:
 	set(val):
 		disappear_on_pickup = val
 		notify_state_changed()
 
-## Automatisches sanftes Schweben und Rotieren
+## Automatic gentle floating and rotating
 @export var auto_bob: bool = true
 
-## Optionale Pfadangabe zum visuellen Mesh/Node (Standard: sucht nach "Visual" oder nutzt Hub)
+## Optional path to the visual mesh/node (default: searches for "Visual" or uses Hub)
 @export var visual_node_path: NodePath
 
 @export_group("Prompts & Text")
-## Eigener Interaktions-Prompt (leer = dynamisch "%s aufheben")
+## Custom interaction prompt (empty = dynamically "Pick up %s")
 @export var custom_prompt: String = "":
 	set(val):
 		custom_prompt = val
@@ -90,7 +90,7 @@ func get_prompt() -> String:
 	if not custom_prompt.is_empty():
 		return custom_prompt
 	var display_name := item_data.name if item_data else item_id
-	return "%s aufheben" % display_name
+	return "Pick up %s" % display_name
 
 func interact(player: Node) -> bool:
 	_resolve_hub()
@@ -108,7 +108,7 @@ func interact(player: Node) -> bool:
 
 	if inv:
 		if not inv.can_add_item(effective_id, amount):
-			# Rucksack ist VOLL: Item verbleibt sicher in der Welt!
+			# Backpack is FULL: Item stays safely in the world!
 			_show_toast("🎒", "INVENTORY FULL", "No room in backpack for %s!" % display_name)
 			if hub and hub.has_method("emit_object_event"):
 				hub.call("emit_object_event", &"inventory_full", {
@@ -119,7 +119,7 @@ func interact(player: Node) -> bool:
 				})
 			return true
 
-		# Item erfolgreich zum Inventar hinzufügen
+		# Successfully add item to inventory
 		inv.add_item(effective_id, amount)
 
 	is_collected = true
@@ -127,9 +127,9 @@ func interact(player: Node) -> bool:
 	if is_tool:
 		_show_toast("⚙️", "EQUIPMENT OBTAINED", "%s equipped! ([U] Equipment)" % display_name)
 	else:
-		_show_toast("🎁", "ERHALTEN", "%dx %s erhalten!" % [amount, display_name])
+		_show_toast("🎁", "OBTAINED", "Obtained %dx %s!" % [amount, display_name])
 
-	# Event feuern
+	# Emit event
 	if hub and hub.has_method("emit_object_event"):
 		hub.call("emit_object_event", &"picked_up", {
 			"player": player,
@@ -138,10 +138,10 @@ func interact(player: Node) -> bool:
 			"amount": amount
 		})
 
-	# Visuelle Einsammel-Animation (Saftiges Pop & Shrink)
+	# Visual pickup animation (juicy pop & shrink)
 	_play_pickup_animation()
 
-	# Zustand im SaveManager persistieren
+	# Persist state in SaveManager
 	if hub and hub.has_method("_save_state_to_manager"):
 		hub.call("_save_state_to_manager")
 

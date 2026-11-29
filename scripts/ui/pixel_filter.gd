@@ -25,23 +25,23 @@ func _apply_filter() -> void:
 	var mode: int = sm.pixel_art_mode if sm else 0
 	
 	match mode:
-		0: # Aus (Nativ HD)
+		0: # Off (Native HD)
 			mat.set_shader_parameter("enabled", false)
 			mat.set_shader_parameter("pixel_size", 1.0)
 			color_rect.visible = false
-		1: # Sanft
+		1: # Subtle
 			mat.set_shader_parameter("enabled", true)
 			mat.set_shader_parameter("pixel_size", 2.2)
 			mat.set_shader_parameter("color_depth", 36)
 			mat.set_shader_parameter("dither_strength", 0.02)
 			color_rect.visible = true
-		2: # Klassisch (360p)
+		2: # Classic (360p)
 			mat.set_shader_parameter("enabled", true)
 			mat.set_shader_parameter("pixel_size", 3.6)
 			mat.set_shader_parameter("color_depth", 24)
 			mat.set_shader_parameter("dither_strength", 0.035)
 			color_rect.visible = true
-		3: # Nostalgie (PS1 / 240p)
+		3: # Nostalgia (PS1 / 240p)
 			mat.set_shader_parameter("enabled", true)
 			mat.set_shader_parameter("pixel_size", 5.2)
 			mat.set_shader_parameter("color_depth", 16)

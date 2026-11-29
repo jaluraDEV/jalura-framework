@@ -2,15 +2,15 @@
 class_name TransitionBehavior
 extends ObjectBehavior
 
-## Baustein für Szenenübergänge (Türen, Tore, Laufzonen, Wege).
-## Unterstützt Modus INTERACT (Taste [E]) und ENTER_AREA (Laufzone beim Hineintreten).
-## Beinhaltet Schloss-, Schlüssel- und Bedingungslogik (QuestCondition),
-## Einweg-/Laufzonen-Entschärfung gegen Pendeln, Hindernis-Warteschlange (Dialog/Transition),
-## Spam-Schutz bei gesperrten Zonen und Savegame-Persistenz.
+## Behavior for scene transitions (doors, gates, walk-through zones, paths).
+## Supports INTERACT ([E] key) and ENTER_AREA (walk-through zone on entry) modes.
+## Includes lock, key, and condition logic (QuestCondition),
+## one-way/walk-through disarming against bouncing back, obstacle queue (dialogue/transition),
+## spam protection for locked zones, and savegame persistence.
 
 enum TransitionMode {
-	INTERACT = 0,   ## Spieler drückt [E] zum Betreten / Aufschließen
-	ENTER_AREA = 1  ## Automatischer Übergang beim Hineintreten in die Zone
+	INTERACT = 0,   ## Player presses [E] to enter / unlock
+	ENTER_AREA = 1  ## Automatic transition when entering the zone
 }
 
 signal transition_used(target_scene_id: StringName, target_spawn_id: StringName)
@@ -58,7 +58,7 @@ signal unlocked(player: Node)
 		lock_conditions = val.duplicate(true)
 		notify_state_changed()
 
-@export var locked_message: String = "Hier geht es gerade nicht weiter.":
+@export var locked_message: String = "You cannot go this way right now.":
 	set(val):
 		locked_message = val
 
@@ -68,7 +68,7 @@ signal unlocked(player: Node)
 		notify_state_changed()
 
 @export_group("Prompts & Text")
-@export var prompt_text: String = "Betreten":
+@export var prompt_text: String = "Enter":
 	set(val):
 		prompt_text = val
 		notify_state_changed()
@@ -176,7 +176,7 @@ func _try_enter_area_transition(player: Node) -> void:
 	if _disarmed:
 		return
 
-	# Schloss & Bedingungen prüfen
+	# Check lock & conditions
 	if is_exit_locked():
 		if _can_player_unlock():
 			_consume_key_if_needed()
@@ -185,14 +185,14 @@ func _try_enter_area_transition(player: Node) -> void:
 				hub.set("is_locked", false)
 			if hub and hub.has_method("_save_state_to_manager"):
 				hub.call("_save_state_to_manager")
-			_show_toast("🗝️", "AUFGESCHLOSSEN", "Ausgang aufgeschlossen!")
+			_show_toast("🗝️", "UNLOCKED", "Exit unlocked!")
 			if hub and hub.has_method("emit_object_event"):
 				hub.call("emit_object_event", &"unlocked", {"player": player, "source": self})
 			unlocked.emit(player)
 			notify_state_changed()
 			_execute_transition(player)
 		else:
-			# Gesperrt: locked_message nur 1x pro Betreten zeigen (kein Spam pro Frame!)
+			# Locked: show locked_message only 1x per entry (no spam per frame!)
 			if not _has_shown_locked_message_this_stay:
 				_show_toast("🔒", "LOCKED", locked_message)
 				_has_shown_locked_message_this_stay = true
@@ -201,7 +201,7 @@ func _try_enter_area_transition(player: Node) -> void:
 				transition_blocked.emit(target_scene_id, "locked")
 		return
 
-	# Nicht gesperrt: Temporäre Hindernisse prüfen (Dialog oder Überblendung)
+	# Not locked: check temporary obstacles (dialogue or fade transition)
 	var hud: Node = _get_active_hud()
 	var diag_active: bool = hud != null and hud.is_dialogue_active
 	var st = get_node_or_null("/root/SceneTransition")
@@ -209,12 +209,12 @@ func _try_enter_area_transition(player: Node) -> void:
 	var trans_active: bool = (st != null and st.get("is_transitioning") == true) or (rm != null and rm.get("is_transitioning") == true)
 
 	if diag_active or trans_active:
-		# Temporäres Hindernis! Warten, bis es frei wird
+		# Temporary obstacle! Wait until it clears
 		_waiting_for_clearance = true
 		set_process(true)
 		return
 
-	# Kein temporäres Hindernis: Freigabe beenden und Übergang starten
+	# No temporary obstacle: clear waiting flag and start transition
 	_waiting_for_clearance = false
 	set_process(false)
 	_execute_transition(player)
@@ -319,7 +319,7 @@ func interact(player: Node) -> bool:
 				hub.set("is_locked", false)
 			if hub and hub.has_method("_save_state_to_manager"):
 				hub.call("_save_state_to_manager")
-			_show_toast("🗝️", "AUFGESCHLOSSEN", "Ausgang aufgeschlossen!")
+			_show_toast("🗝️", "UNLOCKED", "Exit unlocked!")
 			if hub and hub.has_method("emit_object_event"):
 				hub.call("emit_object_event", &"unlocked", {"player": player, "source": self})
 			unlocked.emit(player)
@@ -340,7 +340,7 @@ func _execute_transition(player: Node = null) -> bool:
 
 	var st = get_node_or_null("/root/SceneTransition")
 	if not st:
-		push_warning("TransitionBehavior: Autoload 'SceneTransition' nicht gefunden!")
+		push_warning("TransitionBehavior: Autoload 'SceneTransition' not found!")
 		return false
 
 	if st.get("is_transitioning") == true:

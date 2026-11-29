@@ -2,27 +2,27 @@
 class_name DioramaCamera3D
 extends Camera3D
 
-## Modulare, verschiebesichere Kamera für das Dankward Framework (Inspector First).
-## Der Entwickler bestimmt direkt im Godot-Inspector, welcher Modus für die jeweilige
-## Szene gilt (Diorama-Schiene, freie 360°-Kamera oder fester Raum).
-## Kann im 3D-Editor an jede beliebige Stelle platziert werden, ohne dass
-## hartcodierte Werte das Verhalten zerstören.
+## Modular, position-safe camera for the Dankward Framework (Inspector First).
+## The developer specifies directly in the Godot Inspector which mode applies to each
+## scene (diorama rail, free 360° camera, or fixed room).
+## Can be placed anywhere in the 3D editor without hardcoded values
+## breaking its behavior.
 
 signal tracking_started
 signal tracking_stopped
 
 enum Mode {
-	DIORAMA_RAIL = 0,    ## Folgt dem Spieler weich auf einer Schiene mit anpassbaren Grenzen
-	FREE_360_ORBIT = 1,  ## Schaltet auf 360°-Spielerkamera (Maus & Analogstick)
-	FIXED_ROOM = 2       ## Feste Kameraperspektive (starr im Raum, kein Mitschwenken)
+	DIORAMA_RAIL = 0,    ## Smoothly follows the player along a rail with configurable bounds
+	FREE_360_ORBIT = 1,  ## Switches to 360° player camera (mouse & analog stick)
+	FIXED_ROOM = 2       ## Fixed camera perspective (static in space, no panning)
 }
 
 enum Preset {
 	CUSTOM = 0,
-	HAFEN_STEG = 1,        ## X-Schiene mit leichtem Mitschwenken (Hafen-Typ)
-	SCHIFFSKABINE = 2,     ## Kompakter Innenraum, kurze Schiene
-	OFFENE_WELT_360 = 3,   ## Freie 360°-Spielerkamera
-	FESTER_RAUM = 4        ## Fester Winkel (z.B. kleine Kammer oder Cutscene)
+	HAFEN_STEG = 1,        ## X-rail with slight panning (harbor type)
+	SCHIFFSKABINE = 2,     ## Compact interior, short rail
+	OFFENE_WELT_360 = 3,   ## Free 360° player camera
+	FESTER_RAUM = 4        ## Fixed angle (e.g. small chamber or cutscene)
 }
 
 @export_group("🎬 Scene Camera Mode (Developer Default)")
@@ -38,42 +38,42 @@ enum Preset {
 		_apply_preset_settings(v)
 
 @export_group("🎯 Target & Rail Control")
-@export var target_node: NodePath = ^"" ## Pfad zum Ziel (falls leer, wird automatisch 'Player' gesucht)
-@export var tracking_enabled: bool = true ## Ob die Schienen-Verfolgung aktiv ist
-@export var track_x: bool = true ## Horizontales Folgen (Links / Rechts entlang Schienenachse)
-@export var track_y: bool = true ## Vertikales Folgen (Höhe / Springen)
-@export var track_z: bool = true ## Tiefen-Folgen (Vor / Zurück entlang Tiefenachse)
-@export var pan_influence: Vector3 = Vector3(0.70, 0.20, 0.15) ## Einflussstärke der Bewegung (0 = starr, 1 = 1:1)
-@export var smooth_speed: float = 3.8 ## Weiche Dämpfungs-Geschwindigkeit (Lerp)
+@export var target_node: NodePath = ^"" ## Path to target (if empty, automatically searches for 'Player')
+@export var tracking_enabled: bool = true ## Whether rail tracking is active
+@export var track_x: bool = true ## Horizontal tracking (left / right along rail axis)
+@export var track_y: bool = true ## Vertical tracking (height / jumping)
+@export var track_z: bool = true ## Depth tracking (forward / back along depth axis)
+@export var pan_influence: Vector3 = Vector3(0.70, 0.20, 0.15) ## Movement influence strength (0 = rigid, 1 = 1:1)
+@export var smooth_speed: float = 3.8 ## Smooth damping speed (lerp)
 
 @export_group("📐 Rail Bounds (Box in 3D Viewport)")
-@export var use_relative_bounds: bool = true ## Begrenzungen relativ zur im Editor platzierten Position
-@export var max_pan_left: float = 3.5: ## Maximale Verschiebung nach links (Schiene)
+@export var use_relative_bounds: bool = true ## Bounds relative to the position placed in the editor
+@export var max_pan_left: float = 3.5: ## Maximum pan to the left (rail)
 	set(v):
 		max_pan_left = v
 		update_gizmos()
-@export var max_pan_right: float = 4.0: ## Maximale Verschiebung nach rechts (Schiene)
+@export var max_pan_right: float = 4.0: ## Maximum pan to the right (rail)
 	set(v):
 		max_pan_right = v
 		update_gizmos()
-@export var max_pan_up: float = 1.5: ## Maximale Verschiebung nach oben
+@export var max_pan_up: float = 1.5: ## Maximum pan upward
 	set(v):
 		max_pan_up = v
 		update_gizmos()
-@export var max_pan_down: float = 1.0: ## Maximale Verschiebung nach unten
+@export var max_pan_down: float = 1.0: ## Maximum pan downward
 	set(v):
 		max_pan_down = v
 		update_gizmos()
-@export var max_pan_forward: float = 1.5 ## Maximale Verschiebung nach vorne
-@export var max_pan_back: float = 1.5 ## Maximale Verschiebung nach hinten
+@export var max_pan_forward: float = 1.5 ## Maximum pan forward
+@export var max_pan_back: float = 1.5 ## Maximum pan backward
 
 @export_group("🔄 Dynamic Yaw Swivel")
-@export var enable_yaw_swivel: bool = true ## Leichtes Mitschwenken der Kamera beim Verfolgen
-@export var yaw_swivel_factor: float = 1.6 ## Schwenkwinkel in Grad pro Meter Verschiebung
-@export var max_swivel_angle: float = 6.0 ## Maximaler Schwenkwinkel in Grad (relativ zur Start-Rotation)
+@export var enable_yaw_swivel: bool = true ## Slight camera swivel while tracking
+@export var yaw_swivel_factor: float = 1.6 ## Swivel angle in degrees per meter of pan
+@export var max_swivel_angle: float = 6.0 ## Maximum swivel angle in degrees (relative to initial rotation)
 
 @export_group("🔍 Field of View (FOV)")
-@export var sync_with_global_fov: bool = true ## Wenn true, überschreibt CameraManager das FOV mit den Spiel-Settings. Wenn false, bleibt handjustiertes Designer-FOV erhalten.
+@export var sync_with_global_fov: bool = true ## If true, CameraManager overrides FOV with game settings. If false, hand-tuned designer FOV is preserved.
 
 var _target: Node3D = null
 var _base_cam_pos: Vector3 = Vector3.ZERO
@@ -168,7 +168,7 @@ func _apply_preset_settings(p: Preset) -> void:
 	update_gizmos()
 	notify_property_list_changed()
 
-## Erfasst die im Godot-Editor platzierte Position als unveränderliche Referenzbasis
+## Captures the position placed in the Godot editor as an immutable reference base
 func _capture_base_transforms() -> void:
 	_base_cam_pos = global_position
 	_base_cam_rot_deg = rotation_degrees
@@ -199,7 +199,7 @@ func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 		
-	# Im 360-Grad oder starren Modus führt die Schiene keine Bewegung aus
+	# In 360-degree or fixed mode, the rail performs no movement
 	if camera_mode != Mode.DIORAMA_RAIL:
 		return
 		
@@ -265,7 +265,7 @@ func _calculate_target_yaw() -> float:
 	var target_yaw := _base_cam_rot_deg.y - (pan_x * yaw_swivel_factor)
 	return clampf(target_yaw, _base_cam_rot_deg.y - max_swivel_angle, _base_cam_rot_deg.y + max_swivel_angle)
 
-## Setzt die Kamera ohne weiche Gleitfahrt sofort auf die Zielposition
+## Snaps the camera immediately to the target position without smooth gliding
 func snap_to_target() -> void:
 	if not is_instance_valid(_target):
 		_find_target()

@@ -2,9 +2,9 @@
 class_name SpawnPoint
 extends Marker3D
 
-## Repräsentiert einen Eingang bzw. Spawn-Punkt für Barnaby in einer Szene.
-## Konvention: spawn_id nach Herkunft benennen (z.B. 'von_hafen', 'von_dorfplatz', 'von_garten').
-## Die Ausrichtung (Rotation.y) bestimmt Barnabys Blickrichtung beim Erscheinen.
+## Represents an entrance or spawn point for Barnaby in a scene.
+## Convention: name spawn_id after origin (e.g. 'von_hafen', 'von_dorfplatz', 'von_garten').
+## The orientation (Rotation.y) determines Barnaby's facing direction upon spawning.
 
 @export var spawn_id: StringName = &"":
 	set(val):
@@ -22,5 +22,5 @@ func _ready() -> void:
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if spawn_id.is_empty() and not is_default:
-		warnings.append("Dieser SpawnPoint hat keine 'spawn_id' und ist nicht als 'is_default' markiert. Er kann von Ausgängen nicht gezielt angesteuert werden.")
+		warnings.append("This SpawnPoint has no 'spawn_id' and is not marked as 'is_default'. It cannot be targeted by exits.")
 	return warnings

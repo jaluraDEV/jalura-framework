@@ -2,8 +2,8 @@
 class_name QuestObjective
 extends Resource
 
-## Basisklasse für alle Quest-Ziele (Objectives).
-## Bietet Fortschritts-Tracking, Signale und modulare Erweiterbarkeit.
+## Base class for all quest objectives.
+## Provides progress tracking, signals, and modular extensibility.
 
 signal progress_changed(current: int, target: int)
 signal completed
@@ -12,7 +12,7 @@ signal completed
 @export var description: String = "Complete objective"
 @export var target_amount: int = 1
 @export var optional: bool = false            ## Optional bonus task
-@export var hidden_until_active: bool = false ## Erst sichtbar, wenn an der Reihe
+@export var hidden_until_active: bool = false ## Visible only when it is next in sequence
 
 var current_amount: int = 0
 

@@ -2,12 +2,12 @@
 class_name ObjChest
 extends InteractiveObject
 
-## Vorlage für Truhen und Behälter (Kisten, Schränke, Beete).
-## Exponiert wichtige Baustein-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" bearbeitet werden können.
-## Leitet Inhalt, Schloss-Bedingungen und Prompts an das untergeordnete ContainerBehavior weiter.
+## Template for chests and containers (crates, cabinets, planters).
+## Exposes important behavior settings directly on the root node in the Inspector,
+## so they can be edited without "Editable Children".
+## Forwards contents, lock conditions, and prompts to the child ContainerBehavior.
 @export_group("Chest Contents")
-## Liste der enthaltenen Items als Dictionaries, z. B. [{"item_id": "apple", "amount": 2}]
+## List of contained items as Dictionaries, e.g. [{"item_id": "apple", "amount": 2}]
 @export var contents: Array = []:
 	set(val):
 		var typed: Array[Dictionary] = []

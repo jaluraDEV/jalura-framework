@@ -5,7 +5,7 @@ signal interacted(player: Node)
 signal focus_entered
 signal focus_exited
 
-@export var interactable_id: String = "" ## Optionale ID für Quest-Ziele (z. B. "apple_tree", "ship_helm", "lighthouse_switch")
+@export var interactable_id: String = "" ## Optional ID for quest objectives (e.g., "apple_tree", "ship_helm", "lighthouse_switch")
 @export var prompt_text: String = "Interact"
 @export var action_key: String = "E"
 @export var enabled: bool = true

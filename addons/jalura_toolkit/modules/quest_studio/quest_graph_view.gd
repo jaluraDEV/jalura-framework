@@ -2,9 +2,9 @@
 class_name JaluraQuestGraphView
 extends VBoxContainer
 
-## Visueller Quest-Abhängigkeitsgraph & Flowchart-Editor für das Jalura Studio.
-## Zeigt alle Quests als interaktive GraphNodes, visualisiert Voraussetzungen als Verbindungslinien,
-## prüft automatisch auf fehlende Quest-IDs oder Zyklen und erlaubt 1-Klick-Öffnen im Editor.
+## Visual Quest Dependency Graph & Flowchart Editor for Jalura Studio.
+## Displays all quests as interactive GraphNodes, visualizes prerequisites as connection lines,
+## automatically checks for missing quest IDs or cycles, and allows 1-click opening in the editor.
 
 const Scanner = preload("res://addons/jalura_toolkit/modules/quest_studio/quest_scanner.gd")
 const QuestCompletedConditionScript = preload("res://scripts/data/quest_completed_condition.gd")
@@ -21,7 +21,7 @@ var btn_filter_main: Button
 var btn_filter_side: Button
 var btn_filter_discovery: Button
 
-# Daten
+# Data
 var _all_quests: Array[Dictionary] = []
 var _node_map: Dictionary = {} # quest_id -> GraphNode
 var _info_map: Dictionary = {} # quest_id -> quest_info
@@ -57,7 +57,7 @@ func _setup_ui() -> void:
 
 	toolbar.add_child(VSeparator.new())
 
-	# Suchfeld
+	# Search field
 	search_edit = LineEdit.new()
 	search_edit.placeholder_text = "🔍 Filter quests by title, ID or NPC..."
 	search_edit.custom_minimum_size = Vector2(240, 0)
@@ -65,9 +65,9 @@ func _setup_ui() -> void:
 	search_edit.text_changed.connect(_on_search_changed)
 	toolbar.add_child(search_edit)
 
-	# Filter-Buttons
+	# Filter buttons
 	btn_filter_all = Button.new()
-	btn_filter_all.text = "Alle"
+	btn_filter_all.text = "All"
 	btn_filter_all.pressed.connect(func(): _set_category_filter(-1))
 	toolbar.add_child(btn_filter_all)
 
@@ -82,7 +82,7 @@ func _setup_ui() -> void:
 	toolbar.add_child(btn_filter_side)
 
 	btn_filter_discovery = Button.new()
-	btn_filter_discovery.text = "🔍 Geheimnisse"
+	btn_filter_discovery.text = "🔍 Secrets"
 	btn_filter_discovery.pressed.connect(func(): _set_category_filter(2))
 	toolbar.add_child(btn_filter_discovery)
 
@@ -112,7 +112,7 @@ func _setup_ui() -> void:
 	toolbar.add_child(spacer)
 
 	status_label = Label.new()
-	status_label.text = "Bereit"
+	status_label.text = "Ready"
 	status_label.modulate = Color(0.4, 0.8, 1.0)
 	status_label.add_theme_font_size_override("font_size", 12)
 	toolbar.add_child(status_label)
@@ -131,7 +131,7 @@ func _setup_ui() -> void:
 	add_child(graph_edit)
 
 
-## Lädt alle Quests und baut den Abhängigkeits-Graphen auf
+## Loads all quests and builds the dependency graph
 func load_and_build_graph() -> void:
 	if not _ui_setup:
 		_setup_ui()
@@ -142,7 +142,7 @@ func load_and_build_graph() -> void:
 	_info_map.clear()
 	graph_edit.clear_connections()
 
-	# Bestehende Knoten aufräumen
+	# Clean up existing nodes
 	for child in graph_edit.get_children():
 		if child is GraphNode:
 			graph_edit.remove_child(child)
@@ -151,10 +151,10 @@ func load_and_build_graph() -> void:
 	_load_layout_file()
 	_all_quests = Scanner.scan_all_quests()
 
-	# ID-Lookup füllen
+	# Populate ID lookup
 	for q in _all_quests:
 		_info_map[q["id"]] = q
-		# Fallback für Dateinamen ohne "q_"
+		# Fallback for filenames without "q_"
 		var f_base: String = q["file_path"].get_file().get_basename()
 		_info_map[f_base] = q
 		_info_map[f_base.trim_prefix("q_")] = q
@@ -178,7 +178,7 @@ func load_and_build_graph() -> void:
 		status_label.text = "✅ All %d quests & dependencies intact!" % _all_quests.size()
 		status_label.modulate = Color(0.4, 1.2, 0.5)
 
-	# Falls noch kein Layout gespeichert wurde, Auto-Layout anwenden
+	# If no layout has been saved yet, apply auto-layout
 	if _saved_layout.is_empty():
 		_apply_auto_layout()
 
@@ -251,18 +251,18 @@ func _create_quest_graph_node(q: Dictionary) -> GraphNode:
 	rew_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	details_vbox.add_child(rew_lbl)
 
-	# Diagnosen & Warnungen prüfen
+	# Check diagnostics & warnings
 	var prereqs: Array = q.get("prerequisites", [])
 	for p_id in prereqs:
 		var p_str: String = str(p_id)
 		if not _info_map.has(p_str) and not _info_map.has(p_str.trim_prefix("q_")):
 			var warn_lbl := Label.new()
-			warn_lbl.text = "⚠️ Unbekannte Voraussetzung: '%s'" % p_str
+			warn_lbl.text = "⚠️ Unknown prerequisite: '%s'" % p_str
 			warn_lbl.modulate = Color(1.0, 0.35, 0.35)
 			warn_lbl.add_theme_font_size_override("font_size", 10)
 			details_vbox.add_child(warn_lbl)
 
-	# Buttons zum Öffnen im Editor & Löschen
+	# Buttons to open in editor & delete
 	var btn_row := HBoxContainer.new()
 	btn_row.add_theme_constant_override("separation", 6)
 
@@ -288,7 +288,7 @@ func _create_quest_graph_node(q: Dictionary) -> GraphNode:
 	return gnode
 
 
-## Zieht alle Verbindungslinien basierend auf den Quest-Voraussetzungen
+## Draws all connection lines based on quest prerequisites
 func _build_connections() -> int:
 	var broken_count := 0
 	for q in _all_quests:
@@ -307,7 +307,7 @@ func _build_connections() -> int:
 				src_node = _node_map.get("q_" + req_str, null)
 
 			if is_instance_valid(src_node):
-				# Verbinde Ausgang (Port 0) von src mit Eingang (Port 0) von dst
+				# Connect output (Port 0) of src to input (Port 0) of dst
 				graph_edit.connect_node(src_node.name, 0, dst_node.name, 0)
 			else:
 				broken_count += 1
@@ -315,7 +315,7 @@ func _build_connections() -> int:
 	return broken_count
 
 
-## Verbindung im Graph gezogen: Neue Voraussetzung zur Zielquest hinzufügen!
+## Connection drawn in graph: add new prerequisite to target quest!
 func _on_connection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	var src_node := graph_edit.get_node_or_null(NodePath(str(from_node))) as GraphNode
 	var dst_node := graph_edit.get_node_or_null(NodePath(str(to_node))) as GraphNode
@@ -330,18 +330,18 @@ func _on_connection_request(from_node: StringName, from_port: int, to_node: Stri
 	if src_id.is_empty() or dst_id.is_empty():
 		return
 
-	# Zyklen verhindern (z.B. A -> B -> A)
+	# Prevent cycles (e.g. A -> B -> A)
 	if _would_create_cycle(src_id, dst_id):
 		status_label.text = "❌ Connection rejected: Cyclic dependency detected!"
 		status_label.modulate = Color(1.0, 0.35, 0.35)
 		return
 
-	# Quest-Ressource des Ziels laden und Voraussetzung hinzufügen
+	# Load target quest resource and add prerequisite
 	var dst_qd = ResourceLoader.load(dst_path, "", ResourceLoader.CACHE_MODE_REUSE)
 	if not dst_qd:
 		return
 
-	# Prüfen, ob Voraussetzung bereits existiert
+	# Check if prerequisite already exists
 	var exists := false
 	for cond in dst_qd.prerequisites:
 		if cond is QuestCompletedConditionScript and (cond as QuestCompletedConditionScript).quest_id == src_id:
@@ -361,7 +361,7 @@ func _on_connection_request(from_node: StringName, from_port: int, to_node: Stri
 			_refresh_internal_data()
 
 
-## Verbindung im Graph gelöst: Voraussetzung entfernen!
+## Connection removed in graph: remove prerequisite!
 func _on_disconnection_request(from_node: StringName, from_port: int, to_node: StringName, to_port: int) -> void:
 	var src_node := graph_edit.get_node_or_null(NodePath(str(from_node))) as GraphNode
 	var dst_node := graph_edit.get_node_or_null(NodePath(str(to_node))) as GraphNode
@@ -394,7 +394,7 @@ func _on_disconnection_request(from_node: StringName, from_port: int, to_node: S
 		_refresh_internal_data()
 
 
-## Prüft, ob das Hinzufügen einer Kante von src nach dst einen Zyklus erzeugen würde
+## Checks whether adding an edge from src to dst would create a cycle
 func _would_create_cycle(src_id: String, dst_id: String) -> bool:
 	if src_id == dst_id or src_id.trim_prefix("q_") == dst_id.trim_prefix("q_"):
 		return true
@@ -409,7 +409,7 @@ func _would_create_cycle(src_id: String, dst_id: String) -> bool:
 			return true
 		visited[curr_clean] = true
 
-		# Suche nach allen Quests, die Voraussetzung von curr sind:
+		# Search for all quests that are prerequisites of curr:
 		for q in _all_quests:
 			if q["id"].trim_prefix("q_") == curr_clean or q["file_path"].get_file().get_basename().trim_prefix("q_") == curr_clean:
 				for p_id in q.get("prerequisites", []):
@@ -426,7 +426,7 @@ func _refresh_internal_data() -> void:
 		_info_map[q["id"]] = q
 
 
-## Knoten wurde verschoben: Layout speichern
+## Node was moved: save layout
 func _on_end_node_move() -> void:
 	for q_id in _node_map:
 		var gnode: GraphNode = _node_map[q_id]
@@ -438,17 +438,17 @@ func _on_end_node_move() -> void:
 			}
 
 
-## Auto-Layout: Berechnet hierarchische Ebenen (Tiers) basierend auf Abhängigkeiten
+## Auto-Layout: Computes hierarchical tiers based on dependencies
 func _apply_auto_layout() -> void:
 	if _all_quests.is_empty():
 		return
 
-	# 1. Tiefenlevel für jede Quest ermitteln
+	# 1. Determine depth level for each quest
 	var depth_map: Dictionary = {}
 	for q in _all_quests:
 		depth_map[q["id"]] = _calculate_quest_depth(q["id"], {})
 
-	# 2. Quests nach Ebenen gruppieren
+	# 2. Group quests by tier
 	var tiers: Dictionary = {} # int -> Array[String]
 	for q_id in depth_map:
 		var d: int = depth_map[q_id]
@@ -456,7 +456,7 @@ func _apply_auto_layout() -> void:
 			tiers[d] = []
 		tiers[d].append(q_id)
 
-	# 3. Positionen vergeben: X = Spalten nach Ebene, Y = Reihen
+	# 3. Assign positions: X = columns by tier, Y = rows
 	var tier_keys: Array = tiers.keys()
 	tier_keys.sort()
 

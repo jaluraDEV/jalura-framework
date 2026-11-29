@@ -2,6 +2,6 @@
 class_name LocationObjective
 extends QuestObjective
 
-## Ziel: Erreiche einen bestimmten Ort oder betritt einen LocationTrigger3D.
+## Objective: Reach a specific location or enter a LocationTrigger3D.
 
 @export var location_id: String = ""

@@ -1,7 +1,7 @@
 @tool
 class_name QuestCompletedCondition
 extends QuestCondition
-## Erfüllt, wenn eine bestimmte Quest abgeschlossen ist (z.B. "help_oma_hildegard" oder "q_apple_for_grantelbart")
+## Met when a specific quest is completed (e.g. "help_oma_hildegard" or "q_apple_for_grantelbart")
 
 @export var quest_id: String = ""
 

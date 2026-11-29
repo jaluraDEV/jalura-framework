@@ -2,17 +2,17 @@ extends Node
 
 const DioramaCamera3D = preload("res://scripts/camera/diorama_camera_3d.gd")
 
-## Globaler CameraManager für das Dankward Framework.
-## Verwaltet Kamera-Modi (Diorama vs. 360° Free Orbit), sanfte Übergänge,
-## Eingabe-Empfindlichkeiten (Maus/Stick), Invert-Y und FOV.
+## Global CameraManager for the Dankward Framework.
+## Manages camera modes (Diorama vs. 360° Free Orbit), smooth transitions,
+## input sensitivities (mouse/stick), Invert-Y, and FOV.
 
 signal camera_mode_changed(new_mode: int)
 signal camera_settings_changed
 
 enum CameraMode {
-	SCENE_DEFAULT = 0, ## Szene entscheidet selbst (z. B. Hafen startet in Diorama)
-	DIORAMA = 1,       ## Immer feste Diorama-Schiene bevorzugen
-	FREE_360 = 2       ## Immer freie 360°-Orbit-Kamera um Barnaby
+	SCENE_DEFAULT = 0, ## Scene decides for itself (e.g. harbor starts in Diorama)
+	DIORAMA = 1,       ## Always prefer fixed diorama rail
+	FREE_360 = 2       ## Always free 360° orbit camera around Barnaby
 }
 
 const CONFIG_PATH: String = "user://camera_settings.cfg"
@@ -23,7 +23,7 @@ var stick_sensitivity: float = 3.2
 var invert_y: bool = false
 var default_fov: float = 70.0
 
-# Referenzen auf die aktiven Kameras in der aktuellen Szene
+# References to the active cameras in the current scene
 var active_diorama_cam: DioramaCamera3D = null
 var active_player_cam: Camera3D = null
 var active_player_pivot: Node3D = null
@@ -33,7 +33,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	load_settings()
 
-## Registriert eine DioramaCamera3D beim Laden einer Szene
+## Registers a DioramaCamera3D when loading a scene
 func register_diorama_camera(cam: DioramaCamera3D) -> void:
 	active_diorama_cam = cam
 	apply_camera_mode(false)
@@ -42,7 +42,7 @@ func unregister_diorama_camera(cam: DioramaCamera3D) -> void:
 	if active_diorama_cam == cam:
 		active_diorama_cam = null
 
-## Registriert den Spieler und dessen 360°-Kamerasystem
+## Registers the player and their 360° camera system
 func register_player(player: Node3D) -> void:
 	active_player = player
 	if player:
@@ -56,7 +56,7 @@ func unregister_player(player: Node3D) -> void:
 		active_player_cam = null
 		active_player_pivot = null
 
-## Schaltet zwischen Diorama und 360° hin und her
+## Toggles between Diorama and 360°
 func toggle_camera_mode() -> void:
 	if not active_diorama_cam:
 		_show_hud_toast("🎥", "CAMERA", "Only 360° camera available in this scene", Color(1.0, 0.8, 0.4))
@@ -76,13 +76,13 @@ func set_camera_mode(mode: CameraMode, notify: bool = true) -> void:
 	save_settings()
 	camera_mode_changed.emit(current_mode)
 
-## Prüft, ob aktuell die Diorama-Kamera das Bild rendert
+## Checks whether the diorama camera is currently rendering the view
 func is_diorama_active() -> bool:
 	if active_diorama_cam and active_diorama_cam.current:
 		return true
 	return false
 
-## Wendet den gewählten Kamera-Modus auf die Kameras in der Szene an
+## Applies the selected camera mode to the cameras in the scene
 func apply_camera_mode(notify: bool = false) -> void:
 	var use_diorama := false
 	
@@ -95,7 +95,7 @@ func apply_camera_mode(notify: bool = false) -> void:
 	else:
 		use_diorama = false
 
-	# Kameras umschalten
+	# Switch cameras
 	if use_diorama and active_diorama_cam:
 		active_diorama_cam.current = true
 		if active_player_cam:
@@ -159,7 +159,7 @@ func _show_hud_toast(badge: String, title: String, text: String, color: Color) -
 
 func save_settings() -> void:
 	var config := ConfigFile.new()
-	config.load(CONFIG_PATH) # Bestehende Werte beibehalten
+	config.load(CONFIG_PATH) # Preserve existing values
 	config.set_value("camera", "mode", int(current_mode))
 	config.set_value("camera", "mouse_sensitivity", mouse_sensitivity)
 	config.set_value("camera", "stick_sensitivity", stick_sensitivity)

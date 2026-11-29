@@ -2,12 +2,12 @@
 class_name ObjectBehavior
 extends Node
 
-## Basisklasse für modulare Bausteine eines InteractiveObject.
-## Bausteine definieren, was mit einem Objekt gemacht werden kann (z. B. Lesen, Öffnen, Schütteln).
+## Base class for modular behaviors of an InteractiveObject.
+## Behaviors define what can be done with an object (e.g., Read, Open, Shake).
 
 signal state_changed
 
-var hub: Node # Typ InteractiveObject (wird dynamisch aufgelöst)
+var hub: Node # Type InteractiveObject (resolved dynamically)
 
 func _ready() -> void:
 	_resolve_hub()
@@ -21,31 +21,31 @@ func _resolve_hub() -> void:
 				break
 			p = p.get_parent()
 
-## Führt die Interaktion aus. Gibt true zurück, wenn die Interaktion erfolgreich behandelt wurde.
+## Executes the interaction. Returns true if the interaction was handled successfully.
 func interact(_player: Node) -> bool:
 	return false
 
-## Prüft, ob dieser Baustein aktuell mit dem Spieler interagieren kann.
+## Checks whether this behavior can currently interact with the player.
 func can_interact(_player: Node) -> bool:
 	return true
 
-## Das Verb für den Interaktionsprompt (z. B. "Lesen", "Öffnen", "Ziehen").
+## The verb for the interaction prompt (e.g., "Read", "Open", "Pull").
 func get_prompt() -> String:
 	return ""
 
-## Höhere Priorität gewinnt, wenn mehrere Bausteine can_interact == true liefern.
+## Higher priority wins when multiple behaviors return can_interact == true.
 func get_priority() -> int:
 	return 0
 
-## Speichert den aktuellen Zustand des Bausteins (z. B. "is_open", "has_read").
+## Saves the current state of the behavior (e.g., "is_open", "has_read").
 func get_save_state() -> Dictionary:
 	return {}
 
-## Stellt den gespeicherten Zustand wieder her.
+## Restores the saved state.
 func load_save_state(_state: Dictionary) -> void:
 	pass
 
-## Informiert den Hub über eine Zustandsänderung, damit der Prompt sofort aktualisiert wird.
+## Notifies the hub about a state change so the prompt is updated immediately.
 func notify_state_changed() -> void:
 	state_changed.emit()
 	if hub and hub.has_method("refresh_prompt"):
@@ -55,5 +55,5 @@ func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	_resolve_hub()
 	if not hub:
-		warnings.append("ObjectBehavior benötigt ein übergeordnetes InteractiveObject (Hub).")
+		warnings.append("ObjectBehavior requires a parent InteractiveObject (Hub).")
 	return warnings

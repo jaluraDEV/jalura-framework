@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Baut Materialien, Demo-Items, Quest, WorldMap, Meshes und das erweiterte Demo-Level.
-## Aufruf: godot --headless --path . -s res://tools/build_demo.gd
+## Builds materials, demo items, quest, WorldMap, meshes, and the extended demo level.
+## Usage: godot --headless --path . -s res://tools/build_demo.gd
 
 const TILE: float = 2.0
 const MAT_DIR := "res://resources/materials"
@@ -43,11 +43,11 @@ func _init() -> void:
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err != OK:
-		printerr("Pack fehlgeschlagen: ", err)
+		printerr("Pack failed: ", err)
 		quit(1)
 		return
 	ResourceSaver.save(packed, SCENE_PATH)
-	print("Szene gespeichert: ", SCENE_PATH, " (", err, ")")
+	print("Scene saved: ", SCENE_PATH, " (", err, ")")
 	root.free()
 	quit(0)
 
@@ -242,21 +242,21 @@ func _add_geometry(root: Node3D, mat: Material) -> void:
 	geo.owner = root
 
 	# --------------------------------------------------------------------------
-	# 1. Große Haupt-Arena / Plaza im Norden (64m breit, Z = -24 bis +16, Y = 0.0)
+	# 1. Large main arena / plaza in the north (64m wide, Z = -24 to +16, Y = 0.0)
 	# --------------------------------------------------------------------------
 	_block(geo, "Floor", Vector3(64, 3.0, 40), Vector3(0, -1.5, -4), mat)
 
-	# Tiefergelegter Meeresboden für das große Hafenbecken im Süden (Z = +16 bis +56, Y = -3.0)
+	# Recessed seabed for the large harbor basin in the south (Z = +16 to +56, Y = -3.0)
 	_block(geo, "Harbor_Seabed", Vector3(64, 0.8, 40), Vector3(0, -3.4, 36), mat)
 
-	# Solide, 3 Meter dicke Begrenzungsmauern rund um das gesamte 64x80m Areal (keine dünnen Hohlwände!)
+	# Solid, 3-meter-thick boundary walls around the entire 64x80m area (no thin hollow walls!)
 	_block(geo, "Wall_North", Vector3(68.0, 5.0, 3.0), Vector3(0, 2.5, -25.5), mat)
 	_block(geo, "Wall_South", Vector3(68.0, 5.0, 3.0), Vector3(0, 1.0, 57.5), mat)
 	_block(geo, "Wall_East", Vector3(3.0, 5.0, 84.0), Vector3(33.5, 1.75, 16.0), mat)
 	_block(geo, "Wall_West", Vector3(3.0, 5.0, 84.0), Vector3(-33.5, 1.75, 16.0), mat)
 
 	# --------------------------------------------------------------------------
-	# 2. Aussichtsturm mit solidem Fundamentpfeiler (North-West: X ~ -2, Z ~ -4)
+	# 2. Watchtower with solid foundation pillar (North-West: X ~ -2, Z ~ -4)
 	# --------------------------------------------------------------------------
 	_block(geo, "Tower_Pillar", Vector3(5.0, 6.2, 5.0), Vector3(-2, 3.1, -4), mat)
 	_block(geo, "Tower_Platform", Vector3(8.5, 0.6, 8.5), Vector3(-2, 6.3, -4), mat)
@@ -273,7 +273,7 @@ func _add_geometry(root: Node3D, mat: Material) -> void:
 		_block(geo, "Step_%d" % i, def["size"], def["pos"], mat)
 
 	# --------------------------------------------------------------------------
-	# 3. Plattformen auf dem Hauptplatz (mit soliden Stützpfeilern bis zum Boden)
+	# 3. Platforms on the main plaza (with solid support pillars to the ground)
 	# --------------------------------------------------------------------------
 	_block(geo, "Platform_A_Pillar", Vector3(3.5, 2.2, 3.5), Vector3(8, 1.1, 5), mat)
 	_block(geo, "Platform_A", Vector3(7.0, 0.6, 7.0), Vector3(8, 2.2, 5), mat)
@@ -282,7 +282,7 @@ func _add_geometry(root: Node3D, mat: Material) -> void:
 	_block(geo, "Platform_B", Vector3(6.0, 0.6, 6.0), Vector3(12, 4.7, -4), mat)
 
 	# --------------------------------------------------------------------------
-	# 4. Solide Gangway zum Kutter & Podeste vor dem Spawn
+	# 4. Solid gangway to the cutter & pedestals in front of spawn
 	# --------------------------------------------------------------------------
 	_block(geo, "Boat_Gangway", Vector3(3.0, 0.3, 3.6), Vector3(-10.0, 0.10, 30.2), mat)
 
@@ -291,7 +291,7 @@ func _add_geometry(root: Node3D, mat: Material) -> void:
 	_block(geo, "Pedestal_Flashlight", Vector3(1.4, 0.35, 1.4), Vector3(3.2, 0.175, 6.5), mat)
 
 	# --------------------------------------------------------------------------
-	# 5. Massive Rätsel-Schatzkammer auf dem West-Platz (solide 1.2m dicke Wände)
+	# 5. Solid puzzle treasure chamber on the west plaza (solid 1.2m-thick walls)
 	# --------------------------------------------------------------------------
 	_block(geo, "PuzzleRoom_WallLeft", Vector3(2.2, 3.2, 1.2), Vector3(-22.2, 1.6, 2.0), mat)
 	_block(geo, "PuzzleRoom_WallRight", Vector3(2.2, 3.2, 1.2), Vector3(-17.8, 1.6, 2.0), mat)
@@ -300,7 +300,7 @@ func _add_geometry(root: Node3D, mat: Material) -> void:
 	_block(geo, "PuzzleRoom_SideEast", Vector3(1.2, 3.2, 4.8), Vector3(-16.9, 1.6, 0.0), mat)
 	_block(geo, "PuzzleRoom_Roof", Vector3(7.4, 0.6, 5.2), Vector3(-20.0, 3.5, 0.0), mat)
 
-	# Große Schatz-Insel im südöstlichen Wasserbecken
+	# Large treasure island in the southeastern water basin
 	_block(geo, "Harbor_Island_Base", Vector3(12.0, 4.6, 12.0), Vector3(16.0, -0.7, 45.0), mat)
 	_block(geo, "Harbor_Island_Upper", Vector3(6.0, 1.4, 6.0), Vector3(16.0, 2.3, 46.5), mat)
 
@@ -311,7 +311,7 @@ func _add_harbor_and_water(root: Node3D, _mat: Material) -> void:
 	root.add_child(harbor)
 	harbor.owner = root
 
-	# 1. Wasser-Oberfläche mit dem Legacy-Water-Shader (Z = 16 bis 56, Y = -0.42)
+	# 1. Water surface with the Legacy Water shader (Z = 16 to 56, Y = -0.42)
 	var water_mesh_inst := MeshInstance3D.new()
 	water_mesh_inst.name = "WaterSurface"
 	var plane := PlaneMesh.new()
@@ -324,7 +324,7 @@ func _add_harbor_and_water(root: Node3D, _mat: Material) -> void:
 	harbor.add_child(water_mesh_inst)
 	water_mesh_inst.owner = root
 
-	# 2. WaterZone für Splash- & Respawn-Logik bei tiefem Eintauchen (Y = -0.85)
+	# 2. WaterZone for splash & respawn logic on deep immersion (Y = -0.85)
 	var water_scene: PackedScene = load("res://scenes/objects/water_zone.tscn")
 	if water_scene:
 		var water_zone: Node3D = water_scene.instantiate()
@@ -336,7 +336,7 @@ func _add_harbor_and_water(root: Node3D, _mat: Material) -> void:
 		harbor.add_child(water_zone)
 		water_zone.owner = root
 
-	# 3. Begehbarer Original-Hafensteg mit intakter nativer Kollision (39 Shapes)
+	# 3. Walkable original harbor pier with intact native collision (39 shapes)
 	var pier_scene: PackedScene = load("res://assets/hauser/hafen/pier.tscn")
 	if pier_scene:
 		var pier: Node3D = pier_scene.instantiate()
@@ -347,7 +347,7 @@ func _add_harbor_and_water(root: Node3D, _mat: Material) -> void:
 		harbor.add_child(pier)
 		pier.owner = root
 
-	# 4. Barnabys Fischkutter (fishing_boat.glb) mit nativer Kollision (fishing_boat_collision.tres)
+	# 4. Barnaby's fishing cutter (fishing_boat.glb) with native collision (fishing_boat_collision.tres)
 	var boat_scene: PackedScene = load("res://assets/hauser/hafen/fishing_boat.glb")
 	if boat_scene:
 		var boat: Node3D = boat_scene.instantiate()
@@ -369,7 +369,7 @@ func _add_harbor_and_water(root: Node3D, _mat: Material) -> void:
 		boat_body.add_child(boat_col)
 		boat_col.owner = root
 
-	# 5. Tür-Trigger in die Schiffskabine (CabinEntrance) auf dem Achterdeck
+	# 5. Door trigger into the ship cabin (CabinEntrance) on the aft deck
 	var door_trigger_scene: PackedScene = load("res://scenes/objects/door_trigger.tscn")
 	if door_trigger_scene:
 		var cabin_door: Node3D = door_trigger_scene.instantiate()
@@ -385,7 +385,7 @@ func _add_harbor_and_water(root: Node3D, _mat: Material) -> void:
 		harbor.add_child(cabin_door)
 		cabin_door.owner = root
 
-	# 6. Warme Hafen-Laterne am Bootssteg
+	# 6. Warm harbor lantern at the boat pier
 	var lantern := OmniLight3D.new()
 	lantern.name = "BoatLanternLight"
 	lantern.position = Vector3(-10.0, 3.2, 30.5)
@@ -419,7 +419,7 @@ func _add_rail(root: Node3D) -> void:
 func _add_trampolines(root: Node3D) -> void:
 	var tramp_scene: PackedScene = load("res://scenes/objects/obj_water_trampoline.tscn")
 	if not tramp_scene:
-		printerr("obj_water_trampoline.tscn konnte nicht geladen werden!")
+		printerr("Failed to load obj_water_trampoline.tscn!")
 		return
 
 	var tramp_group := Node3D.new()
@@ -469,7 +469,7 @@ func _add_interactive_objects(root: Node3D) -> void:
 	root.add_child(objects_group)
 	objects_group.owner = root
 
-	# 1. Mara (Questgeberin NPC)
+	# 1. Mara (Quest giver NPC)
 	var npc_scene: PackedScene = load("res://scenes/objects/obj_npc_grantelbart.tscn")
 	if npc_scene:
 		var npc: Node3D = npc_scene.instantiate()
@@ -482,7 +482,7 @@ func _add_interactive_objects(root: Node3D) -> void:
 		objects_group.add_child(npc)
 		npc.owner = root
 
-	# 2. Schatzkisten
+	# 2. Treasure chests
 	var chest_scene: PackedScene = load("res://scenes/objects/obj_chest.tscn")
 	if chest_scene:
 		var chest: Node3D = chest_scene.instantiate()
@@ -518,7 +518,7 @@ func _add_interactive_objects(root: Node3D) -> void:
 		objects_group.add_child(puzzle_chest)
 		puzzle_chest.owner = root
 
-	# 3. Interaktives Rätsel in der West-Kammer
+	# 3. Interactive puzzle in the west chamber
 	var door_scene: PackedScene = load("res://scenes/objects/obj_door.tscn")
 	var lever_scene: PackedScene = load("res://scenes/objects/obj_lever.tscn")
 	if door_scene and lever_scene:
@@ -540,7 +540,7 @@ func _add_interactive_objects(root: Node3D) -> void:
 		objects_group.add_child(lever)
 		lever.owner = root
 
-	# 4. Kiste schieben & Druckplatte vor der West-Rätselkammer
+	# 4. Pushable crate & pressure plate in front of the west puzzle chamber
 	var pushable_scene: PackedScene = load("res://scenes/objects/obj_pushable.tscn")
 	var plate_scene: PackedScene = load("res://scenes/objects/obj_pressure_plate.tscn")
 	if pushable_scene and plate_scene:
@@ -558,7 +558,7 @@ func _add_interactive_objects(root: Node3D) -> void:
 		objects_group.add_child(box)
 		box.owner = root
 
-	# 5. Wegweiser & Info-Schilder
+	# 5. Signposts & info signs
 	var sign_scene: PackedScene = load("res://scenes/objects/obj_sign.tscn")
 	if sign_scene:
 		_instantiate_sign(objects_group, sign_scene, "Sign_Welcome", Vector3(-2.5, 0.0, 13.0), Vector3(0, 15, 0),
@@ -617,30 +617,30 @@ func _add_pickups(root: Node3D) -> void:
 	if not pickup_scene:
 		return
 
-	# Münze auf dem Turm
+	# Coin on the tower
 	_add_pickup_item(group, pickup_scene, "Coin_Tower", Vector3(-2.0, 6.8, -4.0), "coin", 1)
 
-	# Münze im Himmel über Trampolin
+	# Coin in the sky above trampoline
 	_add_pickup_item(group, pickup_scene, "Coin_SkyChallenge", Vector3(-8.0, 8.5, 4.0), "coin", 1)
 
-	# Münzen entlang der Grind-Schiene
+	# Coins along the grind rail
 	_add_pickup_item(group, pickup_scene, "Coin_Rail_1", Vector3(4.0, 5.8, -2.8), "coin", 1)
 	_add_pickup_item(group, pickup_scene, "Coin_Rail_2", Vector3(8.8, 4.8, -0.2), "coin", 1)
 	_add_pickup_item(group, pickup_scene, "Coin_Rail_3", Vector3(12.6, 3.6, 4.5), "coin", 1)
 	_add_pickup_item(group, pickup_scene, "Coin_Rail_4", Vector3(13.0, 2.0, 10.0), "coin", 1)
 
-	# Münzen über den Wasser-Trampolinen
+	# Coins above the water trampolines
 	_add_pickup_item(group, pickup_scene, "Coin_Water_1", Vector3(4.0, 3.8, 20.5), "coin", 1)
 	_add_pickup_item(group, pickup_scene, "Coin_Water_2", Vector3(11.5, 4.2, 26.5), "coin", 1)
 	_add_pickup_item(group, pickup_scene, "Coin_Water_3", Vector3(18.0, 4.5, 34.0), "coin", 1)
 	_add_pickup_item(group, pickup_scene, "Coin_Water_4", Vector3(10.5, 4.2, 41.5), "coin", 1)
 
-	# Ausrüstungs-Items auf den Podesten
+	# Equipment items on the pedestals
 	_add_pickup_item(group, pickup_scene, "RailShoePickup", Vector3(-3.2, 0.45, 6.5), "rail_shoe", 1)
 	_add_pickup_item(group, pickup_scene, "GliderPickup", Vector3(0.0, 0.45, 6.5), "glider", 1)
 	_add_pickup_item(group, pickup_scene, "FlashlightPickup", Vector3(3.2, 0.45, 6.5), "flashlight", 1)
 
-	# Laterne & Batterie
+	# Lamp & battery
 	_add_pickup_item(group, pickup_scene, "LampPickup", Vector3(-14.0, 0.35, 6.5), "lamp", 1)
 	_add_pickup_item(group, pickup_scene, "BatteryPickup", Vector3(3.2, 0.35, 4.5), "battery", 2)
 
@@ -686,7 +686,7 @@ func _add_spawns(root: Node3D) -> void:
 	spawns.add_child(sp_default)
 	sp_default.owner = root
 
-	# Rückkehr-Spawn aus der Kabine: Direkt am festen Ufer/Kai vor dem Steg (Z = 14.5), mit Blick nach Norden!
+	# Return spawn from the cabin: directly on the solid shore/quay in front of the pier (Z = 14.5), facing north!
 	var sp_cabin := Marker3D.new()
 	sp_cabin.name = "Spawn_FromBootskabine"
 	sp_cabin.position = Vector3(-10.0, 0.5, 14.5)

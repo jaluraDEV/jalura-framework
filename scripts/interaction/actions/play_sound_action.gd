@@ -1,7 +1,7 @@
 class_name PlaySoundAction
 extends ReactionAction
 
-## Aktion: Spielt einen AudioStream ab.
+## Action: Plays an AudioStream.
 
 @export var sound: AudioStream
 @export var volume_db: float = 0.0

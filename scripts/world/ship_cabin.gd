@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player) or not is_instance_valid(diorama_cam):
 		return
 		
-	# Smooth horizontal tracking following player (nur als Fallback, falls kein DioramaCamera3D)
+	# Smooth horizontal tracking following player (fallback only if no DioramaCamera3D)
 	if not diorama_cam.has_method("snap_to_target"):
 		var target_x: float = clampf(player.global_position.x * CAM_TRACK_FACTOR_X, -0.65, 0.65)
 		diorama_cam.position.x = lerpf(diorama_cam.position.x, target_x, CAM_LERP_SPEED * delta)
@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 		pivot.rotation.y = 0.0
 		pivot.rotation.x = deg_to_rad(-18.0)
 
-## Setzt die Kabinen-Dioramakamera sofort ohne Gleiten auf die Zielposition
+## Snaps the cabin diorama camera immediately to the target position without gliding
 func snap_camera() -> void:
 	if diorama_cam and diorama_cam.has_method("snap_to_target"):
 		diorama_cam.snap_to_target()

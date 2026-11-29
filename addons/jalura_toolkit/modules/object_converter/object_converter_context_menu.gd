@@ -23,15 +23,15 @@ func _popup_menu(paths: PackedStringArray) -> void:
 
 	# Add direct Jalura conversion options
 	add_context_menu_item("🎒 Jalura: New Inventory Item (ItemData + Pickup)...", _on_item_dialog_selected)
-	add_context_menu_item("🎒 Jalura: Schnell-Item (Standard)", _on_item_quick_selected)
-	add_context_menu_item("✨ Jalura: Truhe / Container", _on_chest_selected)
+	add_context_menu_item("🎒 Jalura: Quick Item (Default)", _on_item_quick_selected)
+	add_context_menu_item("✨ Jalura: Chest / Container", _on_chest_selected)
 	add_context_menu_item("✨ Jalura: Door / Gate", _on_door_selected)
 	add_context_menu_item("✨ Jalura: Lever / Switch", _on_switch_selected)
-	add_context_menu_item("✨ Jalura: Schild / Text", _on_sign_selected)
-	add_context_menu_item("✨ Jalura: Schiebe-Block", _on_pushable_selected)
-	add_context_menu_item("✨ Jalura: Wackel-Deko", _on_wobble_selected)
+	add_context_menu_item("✨ Jalura: Sign / Text", _on_sign_selected)
+	add_context_menu_item("✨ Jalura: Pushable Block", _on_pushable_selected)
+	add_context_menu_item("✨ Jalura: Wobble Decor", _on_wobble_selected)
 	add_context_menu_item("✨ Jalura: Bounce Pad / Trampoline", _on_bounce_pad_selected)
-	add_context_menu_item("⚙️ Jalura: Benutzerdefiniert...", _on_custom_selected)
+	add_context_menu_item("⚙️ Jalura: Custom...", _on_custom_selected)
 
 
 func _on_item_dialog_selected(a = null, b = null) -> void: _forward("item_dialog", a, b)

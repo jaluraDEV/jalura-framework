@@ -1,8 +1,8 @@
 extends Node
 
 ## SceneTransition
-## Zentraler Manager für weiche Szenenübergänge (Dioramen) und Weltkarten-Navigation.
-## Verwaltet Black-Fades, Eingabesperren, Spieler-Spawns, Kamera-Snaps und Zustandssicherung.
+## Central manager for smooth scene transitions (dioramas) and world map navigation.
+## Manages black fades, input locks, player spawns, camera snaps, and state saving.
 
 signal transition_started(from_scene_id: StringName, to_scene_id: StringName)
 signal scene_entered(scene_id: StringName, spawn_id: StringName)
@@ -14,7 +14,7 @@ var current_spawn_id: StringName = &""
 var previous_scene_id: StringName = &""
 var last_exterior_scene_id: StringName = &""
 var last_exterior_scene_path: String = ""
-## Szenen, die als Außenwelt gelten (vom Projekt zu füllen), z. B. [&"overworld"]
+## Scenes considered exterior/overworld (to be populated by the project), e.g. [&"overworld"]
 var exterior_scene_ids: Array[StringName] = []
 var is_transitioning: bool = false
 
@@ -39,7 +39,7 @@ func _load_world_map() -> void:
 
 func _create_fade_overlay() -> void:
 	_overlay = CanvasLayer.new()
-	_overlay.layer = 125 # Über HUD (Layer 100) und RoomManager (Layer 120)
+	_overlay.layer = 125 # Above HUD (Layer 100) and RoomManager (Layer 120)
 	_overlay.name = "SceneTransitionOverlay"
 	
 	_fade_rect = ColorRect.new()
@@ -63,39 +63,39 @@ func _detect_initial_scene() -> void:
 	if current_scene_id.is_empty() and world_map:
 		current_scene_id = world_map.start_scene_id
 
-## Wechselt zu einer Szene aus der WorldMap und platziert Barnaby am gewünschten SpawnPoint
+## Transitions to a scene from the WorldMap and places Barnaby at the desired SpawnPoint
 func go_to(target_scene_id: StringName, target_spawn_id: StringName = &"") -> bool:
 	if is_transitioning:
 		return false
 		
-	# Abstimmung mit RoomManager (vermeidet gleichzeitiges Überblenden)
+	# Coordinate with RoomManager (prevents simultaneous fading)
 	var rm = get_node_or_null("/root/RoomManager")
 	if rm and rm.get("is_transitioning") == true:
 		return false
 
-	# Dialog-Prüfung: Wechsel verweigern, solange ein Gespräch aktiv ist
+	# Dialogue check: deny transition while a conversation is active
 	var hud := _get_active_hud()
 	if hud and hud.is_dialogue_active:
 		return false
 
-	# Zielszene in der Registry suchen
+	# Look up target scene in registry
 	if not world_map:
 		_load_world_map()
 	var entry := world_map.get_entry(target_scene_id) if world_map else null
 	if not entry or entry.scene_path.is_empty():
-		push_warning("SceneTransition: Unbekannte oder ungültige scene_id '%s'!" % str(target_scene_id))
+		push_warning("SceneTransition: Unknown or invalid scene_id '%s'!" % str(target_scene_id))
 		return false
 
-	# Zustands-Flush vor dem Entladen der alten Szene
+	# Flush state before unloading the old scene
 	var flush_ok := _flush_current_scene_state()
 	if not flush_ok:
-		push_error("SceneTransition: Zustands-Flush fehlgeschlagen! Szenenwechsel abgebrochen.")
+		push_error("SceneTransition: State flush failed! Scene transition aborted.")
 		return false
 
 	is_transitioning = true
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP
 	
-	# Spieler-Bewegung beim Übergangsstart sofort stoppen
+	# Immediately stop player movement at transition start
 	var cur_sc := get_tree().current_scene if get_tree() else null
 	if cur_sc:
 		var p := cur_sc.find_child("Player", true, false) as CharacterBody3D
@@ -108,19 +108,19 @@ func go_to(target_scene_id: StringName, target_spawn_id: StringName = &"") -> bo
 	return true
 
 func _run_transition_flow(scene_path: String, target_scene_id: StringName, target_spawn_id: StringName) -> void:
-	# 1. Weich ausblenden
+	# 1. Smoothly fade out
 	await _fade(0.0, 1.0, fade_duration)
 
-	# 2. Szene wechseln
+	# 2. Change scene
 	var err := get_tree().change_scene_to_file(scene_path)
 	if err != OK:
-		push_error("SceneTransition: Konnte Szene nicht laden: %s (Fehler %d)" % [scene_path, err])
+		push_error("SceneTransition: Could not load scene: %s (Error %d)" % [scene_path, err])
 		await _fade(1.0, 0.0, 0.15)
 		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		is_transitioning = false
 		return
 
-	# 3. Frames abwarten, bis die neue Szene vollständig gemountet ist
+	# 3. Wait frames until the new scene is fully mounted
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -133,17 +133,17 @@ func _run_transition_flow(scene_path: String, target_scene_id: StringName, targe
 		elif new_scene.has_method("snap_camera"):
 			new_scene.snap_camera()
 
-	# 1 Physik-Frame warten, damit Überlappungen von Spawns und Zonen sicher erkannt werden
+	# Wait 1 physics frame so overlaps between spawns and zones are reliably detected
 	await get_tree().physics_frame
 	if new_scene:
 		_disarm_spawn_zones(new_scene)
 
-	# Grafikeinstellungen synchronisieren
+	# Synchronize graphics settings
 	var sm = get_node_or_null("/root/SettingsManager")
 	if sm and sm.has_method("apply_graphics_settings"):
 		sm.call("apply_graphics_settings")
 
-	# Automatische Flags: scene_visited_<scene_id> setzen (Phase 2)
+	# Automatic flags: set scene_visited_<scene_id> (Phase 2)
 	var gf = get_node_or_null("/root/GameFlags")
 	if gf:
 		var visited_flag := "scene_visited_" + str(target_scene_id)
@@ -159,19 +159,19 @@ func _run_transition_flow(scene_path: String, target_scene_id: StringName, targe
 	current_scene_id = target_scene_id
 	current_spawn_id = target_spawn_id
 
-	# In-Memory-Zustände der neuen Szene wiederherstellen (Phase 2)
+	# Restore in-memory state of the new scene (Phase 2)
 	var save_m = get_node_or_null("/root/SaveManager")
 	if save_m and new_scene and save_m.has_method("restore_scene_state"):
 		save_m.restore_scene_state(new_scene, target_scene_id)
 
-	# 4. Weich einblenden
+	# 4. Smoothly fade in
 	await _fade(1.0, 0.0, fade_duration)
 	
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	is_transitioning = false
 	scene_entered.emit(target_scene_id, target_spawn_id)
 
-## Lädt eine gespeicherte Szene mit weichem Aus-/Einblenden und stellt den Zustand her
+## Loads a saved scene with smooth fade-out/in and restores the state
 func load_saved_scene(scene_path: String, target_scene_id: StringName, world_data: Dictionary) -> void:
 	if is_transitioning:
 		return
@@ -181,19 +181,19 @@ func load_saved_scene(scene_path: String, target_scene_id: StringName, world_dat
 	var old_scene_id := current_scene_id
 	transition_started.emit(old_scene_id, target_scene_id)
 	
-	# 1. Weich ausblenden
+	# 1. Smoothly fade out
 	await _fade(0.0, 1.0, fade_duration)
 	
-	# 2. Szene wechseln
+	# 2. Change scene
 	var err := get_tree().change_scene_to_file(scene_path)
 	if err != OK:
-		push_error("SceneTransition: Konnte gespeicherte Szene nicht laden: %s" % scene_path)
+		push_error("SceneTransition: Could not load saved scene: %s" % scene_path)
 		await _fade(1.0, 0.0, 0.15)
 		_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		is_transitioning = false
 		return
 		
-	# 3. Frames warten bis gemountet
+	# 3. Wait frames until mounted
 	await get_tree().process_frame
 	await get_tree().process_frame
 	
@@ -205,7 +205,7 @@ func load_saved_scene(scene_path: String, target_scene_id: StringName, world_dat
 	if new_scene and new_scene.has_method("snap_camera"):
 		new_scene.call("snap_camera")
 		
-	# 1 Physik-Frame warten, damit Überlappungen von Spawns und Zonen sicher erkannt werden
+	# Wait 1 physics frame so overlaps between spawns and zones are reliably detected
 	await get_tree().physics_frame
 	if new_scene:
 		_disarm_spawn_zones(new_scene)
@@ -222,7 +222,7 @@ func load_saved_scene(scene_path: String, target_scene_id: StringName, world_dat
 	current_scene_id = target_scene_id
 	current_spawn_id = StringName(str(world_data.get("last_spawn_id", "")))
 	
-	# 4. Weich einblenden
+	# 4. Smoothly fade in
 	await _fade(1.0, 0.0, fade_duration)
 	
 	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -245,7 +245,7 @@ func _disarm_spawn_zones(scene_root: Node) -> void:
 func _setup_spawn(scene_root: Node, spawn_id: StringName) -> void:
 	var spawn_node: Node3D = null
 	
-	# 1. Gezielt nach SpawnPoint mit passender spawn_id suchen
+	# 1. Search specifically for SpawnPoint with matching spawn_id
 	if not spawn_id.is_empty():
 		for sp in scene_root.get_tree().get_nodes_in_group("spawn_points"):
 			if sp is SpawnPoint and sp.spawn_id == spawn_id and scene_root.is_ancestor_of(sp):
@@ -254,14 +254,14 @@ func _setup_spawn(scene_root: Node, spawn_id: StringName) -> void:
 		if not spawn_node:
 			spawn_node = scene_root.find_child(str(spawn_id), true, false) as Node3D
 
-	# 2. Fallback auf Default-SpawnPoint
+	# 2. Fallback to default SpawnPoint
 	if not spawn_node:
 		for sp in scene_root.get_tree().get_nodes_in_group("spawn_points"):
 			if sp is SpawnPoint and sp.is_default and scene_root.is_ancestor_of(sp):
 				spawn_node = sp
 				break
 
-	# 3. Fallback auf irgendeinen SpawnPoint oder Marker3D
+	# 3. Fallback to any SpawnPoint or Marker3D
 	if not spawn_node:
 		var any_sp = scene_root.find_child("SpawnPoint*", true, false) as Node3D
 		if any_sp:
@@ -269,12 +269,12 @@ func _setup_spawn(scene_root: Node, spawn_id: StringName) -> void:
 		else:
 			spawn_node = scene_root.find_child("*Spawn*", true, false) as Node3D
 
-	# Spieler platzieren & mit Raycast präzise an Boden heften
+	# Place player & snap precisely to ground using raycast
 	var player := scene_root.find_child("Player", true, false) as CharacterBody3D
 	if player:
 		if spawn_node:
 			var target_pos := spawn_node.global_position
-			# Raycast nach unten zur perfekten Boden-Höhe (verhindert Schweben oder Fallen)
+			# Raycast downward for exact ground height (prevents floating or falling)
 			var space := player.get_world_3d().direct_space_state if player.is_inside_tree() else null
 			if space:
 				var ray_from := target_pos + Vector3(0.0, 0.6, 0.0)
@@ -295,7 +295,7 @@ func _setup_spawn(scene_root: Node, spawn_id: StringName) -> void:
 		player.velocity = Vector3.ZERO
 		player.apply_floor_snap()
 
-		# WaterHazard über sicheren Spawn-Punkt informieren
+		# Inform WaterHazard about safe spawn point
 		var wh = player.find_child("WaterHazard", true, false)
 		if wh:
 			wh.set("last_safe_position", player.global_position)
@@ -303,12 +303,12 @@ func _setup_spawn(scene_root: Node, spawn_id: StringName) -> void:
 			wh.set("has_safe_position", true)
 			wh.set("is_recovering", false)
 
-	# Konflikt mit RoomManager vermeiden
+	# Avoid conflict with RoomManager
 	var rm = get_node_or_null("/root/RoomManager")
 	if rm:
 		rm.overworld_return_position = Vector3.ZERO
 
-	# Kamera-Snap: Kamera sofort ohne Gleiten auf Zielposition setzen
+	# Camera snap: immediately place camera at target position without gliding
 	if scene_root.has_method("snap_camera"):
 		scene_root.call("snap_camera")
 	elif scene_root.find_child("DioramaCamera", true, false):
@@ -323,7 +323,7 @@ func _flush_current_scene_state() -> bool:
 		return sm.flush_scene_state(cur_scene, current_scene_id)
 	return true
 
-## Sucht das HUD in der aktuellen Szene. Duck-Typing, damit das Framework ohne UI-Modul laedt.
+## Searches for the HUD in the current scene. Duck-typed so the framework loads without the UI module.
 func _get_active_hud() -> Node:
 	if not get_tree():
 		return null

@@ -2,9 +2,9 @@
 class_name ObjSceneEvents
 extends InteractiveObject
 
-## Wurzel-Node für Szenen-Ereignisse (scene_entered, scene_first_entered).
-## Erbt von InteractiveObject und erlaubt das einfache Anbinden von ObjectTriggern
-## direkt im Inspector der Szenenwurzel.
+## Root node for scene events (scene_entered, scene_first_entered).
+## Inherits from InteractiveObject and allows easily attaching ObjectTriggers
+## directly in the Inspector of the scene root.
 
 @export_group("Scene Event Settings")
 @export var auto_trigger: bool = true:

@@ -39,7 +39,7 @@ omni_attenuation = 1.1
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("4_lixr2")
-prompt_text = "Glider aufheben"
+prompt_text = "Pick up Glider"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1320524114]
 shape = SubResource("SphereShape3D_nlc00")

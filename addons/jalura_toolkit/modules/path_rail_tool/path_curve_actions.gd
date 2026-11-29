@@ -15,7 +15,7 @@ static func perform(path: Path3D, method: String, args: Array, history: EditorUn
 	path.callv(method, args)
 	var after: Curve3D = path.curve.duplicate(true) if path.curve else null
 	if history:
-		history.create_action("Weg / Schiene bearbeiten", UndoRedo.MERGE_DISABLE, path)
+		history.create_action("Edit Path / Rail", UndoRedo.MERGE_DISABLE, path)
 		history.add_do_method(path, "toolkit_restore_curve", after)
 		history.add_undo_method(path, "toolkit_restore_curve", before)
 		history.commit_action(false)

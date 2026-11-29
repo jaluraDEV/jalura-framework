@@ -1,12 +1,12 @@
 class_name CompleteQuestAction
 extends ReactionAction
 
-## Aktion: Schließt eine Quest über den QuestManager ab.
+## Action: Completes a quest via the QuestManager.
 
 @export var quest_id: String = ""
 
 @export_group("Completion Options")
-## Wenn aktiviert ("Ziele ignorieren"), wird die Quest forciert abgeschlossen, selbst wenn Quest-Ziele oder Items noch fehlen.
+## When enabled ("ignore objectives"), the quest is force-completed even if quest objectives or items are still missing.
 @export var force: bool = false
 
 func execute(ctx: Dictionary) -> void:

@@ -2,16 +2,16 @@
 class_name PressurePlateBehavior
 extends ObjectBehavior
 
-## Baustein: Druckplatte (ObjPressurePlate).
-## Erkennt Spieler und/oder schiebbare Blöcke über eine Area3D.
-## Unterstützt HOLD- (Gedrückt solange belegt), ONCE- und TIMED-Modus,
-## animiertes Absinken der Platte, Ansteuerung von Zielobjekten (Türen, Tore)
-## und Savegame-Persistenz.
+## Behavior: Pressure Plate (ObjPressurePlate).
+## Detects player and/or pushable blocks via an Area3D.
+## Supports HOLD (pressed while occupied), ONCE, and TIMED modes,
+## animated sinking of the plate, control of target objects (doors, gates),
+## and savegame persistence.
 
 enum PlateMode {
-	HOLD = 0,  ## Aktiv solange ein Körper auf der Platte steht; hebt sich danach wieder
-	ONCE = 1,  ## Rastet bei erstmaligem Betreten dauerhaft ein
-	TIMED = 2  ## Bleibt für 'timed_duration' Sekunden gedrückt und springt dann zurück
+	HOLD = 0,  ## Active as long as a body stands on the plate; rises again afterwards
+	ONCE = 1,  ## Locks permanently when first stepped on
+	TIMED = 2  ## Stays pressed for 'timed_duration' seconds and then springs back
 }
 
 @export_group("Plate Mode")
@@ -28,30 +28,30 @@ enum PlateMode {
 			hub.set("_is_pressed", val)
 		notify_state_changed()
 
-@export var timed_duration: float = 4.0 ## Dauer für TIMED-Modus in Sekunden
+@export var timed_duration: float = 4.0 ## Duration for TIMED mode in seconds
 
 @export_group("Filter & Detection")
-@export var trigger_by_player: bool = true ## Reagiert auf den Spieler (Barnaby)
-@export var trigger_by_blocks: bool = true ## Reagiert auf schiebbare Blöcke / Kisten
+@export var trigger_by_player: bool = true ## Reacts to the player (Barnaby)
+@export var trigger_by_blocks: bool = true ## Reacts to pushable blocks / crates
 @export var detection_area_path: NodePath = NodePath("TriggerArea")
 
 @export_group("Targets & Remote Control")
-## Direkte Zielknoten (z. B. Türen, Tore, Mechanismen), die gesteuert werden sollen
+## Direct target nodes (e.g., doors, gates, mechanisms) to be controlled
 @export var target_objects: Array[NodePath] = []:
 	set(val):
 		target_objects = val.duplicate()
 
-@export var target_method: String = "activate" ## Methode am Ziel: 'activate', 'open', 'toggle' etc.
-@export var call_deactivate_on_release: bool = true ## Ruft 'deactivate' oder 'close' am Ziel auf, wenn entlastet
+@export var target_method: String = "activate" ## Method on target: 'activate', 'open', 'toggle', etc.
+@export var call_deactivate_on_release: bool = true ## Calls 'deactivate' or 'close' on target when released
 
 @export_group("Visual Feedback")
 @export var plate_mesh_path: NodePath = NodePath("PlateMesh")
-@export var pressed_depth: float = 0.05 ## Wie tief die Platte nach unten einsinkt
+@export var pressed_depth: float = 0.05 ## How deep the plate sinks downwards
 @export var animation_duration: float = 0.16
 
 @export_group("Toast Feedback")
 @export var activate_toast_badge: String = "🔘"
-@export var activate_toast_title: String = "DRUCKPLATTE"
+@export var activate_toast_title: String = "PRESSURE PLATE"
 @export var activate_toast_message: String = ""
 @export var deactivate_toast_message: String = ""
 @export var priority: int = 10
@@ -111,7 +111,7 @@ func _get_plate_mesh() -> Node3D:
 	return mesh
 
 func can_interact(_player: Node) -> bool:
-	# Druckplatten werden physisch betreten, nicht mit 'E' gelesen/benutzt
+	# Pressure plates are stepped on physically, not read/used with 'E'
 	return false
 
 func get_priority() -> int:
@@ -123,11 +123,11 @@ func get_prompt() -> String:
 func _is_valid_body(body: Node) -> bool:
 	if not body:
 		return false
-	# 1. Spieler prüfen
+	# 1. Check player
 	if trigger_by_player:
 		if body is CharacterBody3D or body.is_in_group("player") or body.name == "Player":
 			return true
-	# 2. Schiebbare Blöcke prüfen
+	# 2. Check pushable blocks
 	if trigger_by_blocks:
 		if body.is_in_group("pushables"):
 			return true

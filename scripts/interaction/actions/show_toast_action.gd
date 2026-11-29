@@ -4,7 +4,7 @@ extends ReactionAction
 ## Action: Displays a toast message on the HUD.
 
 @export var badge: String = "✨"
-@export var title: String = "HINWEIS"
+@export var title: String = "NOTICE"
 @export var text: String = ""
 @export var color: Color = Color(1.0, 0.85, 0.4)
 
@@ -29,4 +29,4 @@ func execute(ctx: Dictionary) -> void:
 	if hud and hud.has_method("show_toast"):
 		hud.call("show_toast", badge, title, text, color)
 	else:
-		push_warning("ShowToastAction: HUD nicht gefunden oder besitzt keine show_toast Methode.")
+		push_warning("ShowToastAction: HUD not found or does not have a show_toast method.")

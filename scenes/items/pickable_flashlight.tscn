@@ -39,7 +39,7 @@ omni_attenuation = 1.1
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("4_vxgk4")
-prompt_text = "Flashlight aufheben"
+prompt_text = "Pick up Flashlight"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1484406271]
 shape = SubResource("SphereShape3D_704tq")

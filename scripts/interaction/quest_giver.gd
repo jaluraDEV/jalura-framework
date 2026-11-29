@@ -1,7 +1,7 @@
 class_name QuestGiver
 extends Node
-## Generische Komponente: als Child an jeden NPC hängen, npc_id setzen, fertig.
-## Fragt den QuestManager, was der NPC gerade sagen soll und benachrichtigt ihn über Gespräche.
+## Generic component: attach as a child to any NPC, set npc_id, done.
+## Queries the QuestManager for what the NPC should currently say and notifies it about conversations.
 
 signal talk_started(player: Node)
 signal talk_finished
@@ -10,7 +10,7 @@ signal talk_finished
 @export var display_name: String = "NPC"
 @export var prompt_text: String = "Talk"
 @export var interactable: Interactable
-## Wenn keine Quest etwas zu sagen hat
+## When no quest has anything to say
 @export var idle_dialogue: Array[String] = ["..."]
 
 func _ready() -> void:

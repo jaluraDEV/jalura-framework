@@ -2,9 +2,9 @@
 class_name JaluraStudioContainer
 extends VBoxContainer
 
-## Zentraler Hauptbildschirm-Container für das Jalura Toolkit.
-## Bietet eine integrierte Navigationsleiste zum nahtlosen Wechseln
-## zwischen dem '🗺️ Weltkarten-Graph' und dem '📜 Quest Studio'.
+## Central main-screen container for the Jalura Toolkit.
+## Provides an integrated navigation bar to switch seamlessly
+## between the '🗺️ World Map Graph' and '📜 Quest Studio'.
 
 const WorldMapGraphViewScript = preload("res://addons/jalura_toolkit/modules/world_map_graph/world_map_graph_view.gd")
 const QuestStudioViewScript = preload("res://addons/jalura_toolkit/modules/quest_studio/quest_studio_view.gd")
@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 func _setup_ui() -> void:
-	# 1. Obere Studio-Navigationsleiste
+	# 1. Top Studio Navigation Bar
 	var nav_bar := PanelContainer.new()
 	var nav_hbox := HBoxContainer.new()
 	nav_hbox.add_theme_constant_override("separation", 12)
@@ -81,7 +81,7 @@ func _setup_ui() -> void:
 	nav_bar.add_child(nav_hbox)
 	add_child(nav_bar)
 
-	# 2. Inhalts-Bereich
+	# 2. Content Area
 	content_container = MarginContainer.new()
 	content_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	content_container.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -91,7 +91,7 @@ func _setup_ui() -> void:
 	content_container.add_theme_constant_override("margin_right", 4)
 	add_child(content_container)
 
-	# Sub-Views instanziieren
+	# Instantiate sub-views
 	world_map_view = WorldMapGraphViewScript.new()
 	content_container.add_child(world_map_view)
 

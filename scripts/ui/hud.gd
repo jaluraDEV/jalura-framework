@@ -314,7 +314,7 @@ func _show_current_dialogue_line() -> void:
 		if _current_dialogue_index == _current_dialogue_lines.size() - 1:
 			dialogue_hint.text = "[E / Space] Close"
 		else:
-			dialogue_hint.text = "[E / Leertaste] Weiter"
+			dialogue_hint.text = "[E / Space] Next"
 
 func _advance_dialogue() -> void:
 	_current_dialogue_index += 1

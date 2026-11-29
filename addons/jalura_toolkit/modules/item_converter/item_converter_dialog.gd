@@ -2,8 +2,8 @@
 class_name JaluraItemConverterDialog
 extends ConfirmationDialog
 
-## Einstellungs-Dialog zur Erstellung eines modularen Jalura-Items (ItemData + PickableItem)
-## aus einer beliebigen 3D-Modelldatei (.glb / .gltf / .obj).
+## Settings dialog for creating a modular Jalura item (ItemData + PickableItem)
+## from any 3D model file (.glb / .gltf / .obj).
 
 const Generator = preload("res://addons/jalura_toolkit/modules/item_converter/item_converter_generator.gd")
 
@@ -86,7 +86,7 @@ func _init() -> void:
 	opt_category.item_selected.connect(_on_category_selected)
 	grid.add_child(opt_category)
 
-	# Stapelgröße
+	# Stack size
 	var lbl_stack := Label.new()
 	lbl_stack.text = "Max Stack Size:"
 	grid.add_child(lbl_stack)
@@ -110,7 +110,7 @@ func _init() -> void:
 
 	vbox.add_child(grid)
 
-	# Beschreibung
+	# Description
 	var lbl_desc := Label.new()
 	lbl_desc.text = "Description (Inventory Details):"
 	vbox.add_child(lbl_desc)
@@ -148,7 +148,7 @@ func _init() -> void:
 	confirmed.connect(_on_confirmed)
 
 
-## Öffnet den Dialog für ein konkretes 3D-Modell
+## Opens the dialog for a specific 3D model
 func open_for_model(glb_path: String) -> void:
 	_current_model_path = glb_path
 	line_source.text = glb_path
@@ -160,7 +160,7 @@ func open_for_model(glb_path: String) -> void:
 	line_name.text = raw_id.replace("_", " ").capitalize()
 	text_description.text = "A useful item: %s." % line_name.text
 
-	# Schlaue Kategorie-Vorauswahl nach Name
+	# Smart category preselection by name
 	if "key" in raw_id or "schluessel" in raw_id or "karte" in raw_id:
 		opt_category.select(2) # Key Item
 	elif "batterie" in raw_id or "battery" in raw_id or "coin" in raw_id or "muenze" in raw_id:

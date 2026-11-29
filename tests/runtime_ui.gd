@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Hängt das HUD in einen echten Baum, damit _ready läuft, und öffnet das Inventar.
-## Aufruf: godot --headless --path . -s res://tests/runtime_ui.gd
+## Attaches the HUD to a real scene tree so _ready runs, and opens the inventory.
+## Usage: godot --headless --path . -s res://tests/runtime_ui.gd
 
 const HUD_SCENE: String = "res://scenes/ui/hud.tscn"
 
@@ -9,7 +9,7 @@ const HUD_SCENE: String = "res://scenes/ui/hud.tscn"
 func _init() -> void:
 	var packed := load(HUD_SCENE) as PackedScene
 	if packed == null:
-		printerr("HUD nicht ladbar")
+		printerr("Failed to load HUD")
 		quit(1)
 		return
 
@@ -19,22 +19,22 @@ func _init() -> void:
 	await process_frame
 	await process_frame
 
-	print("HUD-Knoten: ", hud.get_class(), " Kinder: ", hud.get_child_count())
+	print("HUD node: ", hud.get_class(), " children: ", hud.get_child_count())
 
 	var inv := hud.find_child("InventoryMenu", true, false)
-	print("InventoryMenu gefunden: ", inv != null)
+	print("InventoryMenu found: ", inv != null)
 	if inv and inv.has_method("open_menu"):
 		inv.call("open_menu")
 		await process_frame
-		print("Inventar geöffnet: ", inv.visible)
+		print("Inventory opened: ", inv.visible)
 		inv.call("close_menu")
 
 	hud.call("show_prompt", "Test", "E")
-	hud.call("show_toast", "TEST", "Titel", "Text")
+	hud.call("show_toast", "TEST", "Title", "Text")
 	await process_frame
-	print("Prompt und Toast ohne Fehler")
+	print("Prompt and toast without errors")
 
 	var pause := hud.find_child("PauseMenu", true, false)
-	print("PauseMenu gefunden: ", pause != null)
+	print("PauseMenu found: ", pause != null)
 
 	quit(0)

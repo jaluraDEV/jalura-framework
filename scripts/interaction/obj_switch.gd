@@ -2,10 +2,10 @@
 class_name ObjSwitch
 extends InteractiveObject
 
-## Vorlage für Hebel, Schalter und Druckknöpfe (ObjSwitch / ObjLever).
-## Exponiert wichtige Baustein-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" konfiguriert werden können.
-## Leitet Modus, Ziele und Prompts an das untergeordnete SwitchBehavior weiter.
+## Template for levers, switches, and push buttons (ObjSwitch / ObjLever).
+## Exposes important behavior settings directly on the root node in the Inspector,
+## so they can be configured without "Editable Children".
+## Forwards mode, targets, and prompts to the child SwitchBehavior.
 @export_group("Switch Mode")
 @export var switch_mode: SwitchBehavior.SwitchMode = SwitchBehavior.SwitchMode.TOGGLE:
 	set(val):
@@ -90,7 +90,7 @@ func _sync_switch_properties() -> void:
 		sw.activate_toast_message = activate_toast_message
 		refresh_prompt()
 
-## Öffentliche Steuerungsmethoden
+## Public control methods
 func activate(animate: bool = true, player: Node = null) -> void:
 	var sw := find_child("SwitchBehavior", false, false) as SwitchBehavior
 	if sw:

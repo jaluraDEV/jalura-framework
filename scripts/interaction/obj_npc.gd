@@ -2,10 +2,10 @@
 class_name ObjNPC
 extends InteractiveObject
 
-## Vorlage für modulare NPCs (ObjNPC).
-## Exponiert alle Dialog- und Quest-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" konfiguriert werden können.
-## Leitet Einstellungen an das untergeordnete NPCBehavior weiter.
+## Template for modular NPCs (ObjNPC).
+## Exposes all dialogue and quest settings directly on the root node in the Inspector,
+## so they can be configured without "Editable Children".
+## Forwards settings to the child NPCBehavior.
 
 @export_group("NPC Identification")
 @export var npc_id: String = "":
@@ -24,7 +24,7 @@ extends InteractiveObject
 		prompt_text = val
 		_sync_npc_properties()
 
-@export var idle_dialogue: Array = ["Ahoi! Wie kann ich dir helfen?"]:
+@export var idle_dialogue: Array = ["Ahoy! How can I help you?"]:
 	set(val):
 		var typed: Array[String] = []
 		for line in val:
@@ -69,7 +69,7 @@ func _sync_npc_properties() -> void:
 func get_npc_behavior() -> NPCBehavior:
 	return find_child("NPCBehavior", false, false) as NPCBehavior
 
-## Startet das Gespräch programmatisch (z. B. durch Cutscenes oder Trigger)
+## Starts the conversation programmatically (e.g., via cutscenes or triggers)
 func talk(player: Node) -> bool:
 	var nb := get_npc_behavior()
 	if nb:

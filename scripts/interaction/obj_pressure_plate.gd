@@ -2,10 +2,10 @@
 class_name ObjPressurePlate
 extends InteractiveObject
 
-## Vorlage für Boden-Druckplatten (ObjPressurePlate).
-## Exponiert wichtige Baustein-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" konfiguriert werden können.
-## Leitet Modus, Filter und Ziele an das untergeordnete PressurePlateBehavior weiter.
+## Template for floor pressure plates (ObjPressurePlate).
+## Exposes important behavior settings directly on the root node in the Inspector,
+## so they can be configured without "Editable Children".
+## Forwards mode, filters, and targets to the child PressurePlateBehavior.
 @export_group("Plate Mode")
 @export var plate_mode: PressurePlateBehavior.PlateMode = PressurePlateBehavior.PlateMode.HOLD:
 	set(val):

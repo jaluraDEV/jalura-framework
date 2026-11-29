@@ -2,58 +2,58 @@
 class_name PushableBehavior
 extends ObjectBehavior
 
-## Baustein: Schiebbares Objekt (ObjPushable / Block / Kiste).
-## Ermöglicht das Schieben (und optional Ziehen) von Objekten in Raster-Schritten.
-## Inklusive Hindernis- und Bodenprüfung, animiertem Gleiten (Tween),
-## Event-Auslösung ('pushed', 'pulled') und Savegame-Persistenz der Position.
+## Behavior: Pushable object (ObjPushable / block / crate).
+## Allows pushing (and optionally pulling) objects in grid steps.
+## Includes obstacle and floor checks, animated sliding (Tween),
+## event emission ('pushed', 'pulled'), and savegame position persistence.
 
 signal push_finished(from_pos: Vector3, to_pos: Vector3)
 
 enum PushAxis {
-	ALL = 0,    ## Schieben in alle 4 Himmelsrichtungen (+X, -X, +Z, -Z)
-	X_ONLY = 1, ## Nur entlang der X-Achse
-	Z_ONLY = 2  ## Nur entlang der Z-Achse
+	ALL = 0,    ## Push in all 4 cardinal directions (+X, -X, +Z, -Z)
+	X_ONLY = 1, ## Only along the X-axis
+	Z_ONLY = 2  ## Only along the Z-axis
 }
 
 enum PushTrigger {
-	INTERACT = 0, ## Standard: Taste [E] drücken = Block rutscht einen festen Schritt
-	BUMP = 1,     ## Gegenlaufen: Spieler läuft kurz gegen den Block (~0.2s Haltezeit)
-	BOTH = 2      ## Erlaubt sowohl Taste [E] als auch Gegenlaufen
+	INTERACT = 0, ## Default: press [E] key = block slides one fixed step
+	BUMP = 1,     ## Bump: player walks briefly against the block (~0.2s hold time)
+	BOTH = 2      ## Allows both [E] key and bumping into it
 }
 
 @export_group("Push Properties")
-@export var push_trigger: PushTrigger = PushTrigger.INTERACT ## Auslöser: INTERACT (Taste [E]), BUMP (Dagegenlaufen) oder BOTH
-@export var bump_hold_time: float = 0.2 ## Haltezeit beim Dagegenlaufen in Sekunden, bevor der Schub auslöst
-@export var step_distance: float = 1.5 ## Versatz pro Schiebevorgang in Metern
-@export var push_duration: float = 0.38 ## Dauer der Gleit-Animation in Sekunden
+@export var push_trigger: PushTrigger = PushTrigger.INTERACT ## Trigger: INTERACT ([E] key), BUMP (walking into it), or BOTH
+@export var bump_hold_time: float = 0.2 ## Hold time when walking into it in seconds before push triggers
+@export var step_distance: float = 1.5 ## Displacement per push in meters
+@export var push_duration: float = 0.38 ## Duration of the slide animation in seconds
 @export var push_axis: PushAxis = PushAxis.ALL
 @export var can_push: bool = true
-@export var can_pull: bool = false ## Erlaubt Ziehen zum Spieler hin
-@export var snap_to_grid: bool = true ## Richtet Koordinaten nach der Bewegung exakt aus
-@export var check_collision: bool = true ## Prüft Hindernisse vor der Bewegung
-@export var check_floor: bool = true ## Verhindert Schieben ins Leere (Bodenprüfung)
+@export var can_pull: bool = false ## Allows pulling toward the player
+@export var snap_to_grid: bool = true ## Aligns coordinates precisely after movement
+@export var check_collision: bool = true ## Checks obstacles before movement
+@export var check_floor: bool = true ## Prevents pushing into the void (floor check)
 @export_flags_3d_physics var obstacle_collision_mask: int = 1
 
 @export_group("Prompts & Text")
-@export var push_prompt: String = "Schieben":
+@export var push_prompt: String = "Push":
 	set(val):
 		push_prompt = val
 		notify_state_changed()
 
-@export var pull_prompt: String = "Ziehen":
+@export var pull_prompt: String = "Pull":
 	set(val):
 		pull_prompt = val
 		notify_state_changed()
 
-@export var blocked_message: String = "Blockiert! Der Weg ist versperrt."
+@export var blocked_message: String = "Blocked! The way is obstructed."
 @export var priority: int = 15
 
 @export_group("Audio & Feedback")
 @export var push_toast_badge: String = "📦"
-@export var push_toast_title: String = "BEWEGT"
+@export var push_toast_title: String = "MOVED"
 
 @export_group("Persistence")
-@export var save_position: bool = true ## Wenn false, setzt sich die Kiste beim Raum-Reload auf die Startposition zurück (Softlock-Schutz für Rätsel)
+@export var save_position: bool = true ## If false, the crate resets to its start position on room reload (softlock protection for puzzles)
 
 var is_moving: bool = false
 var _initial_position: Vector3 = Vector3.ZERO
@@ -115,14 +115,14 @@ func interact(player: Node) -> bool:
 	if to_block.length_squared() < 0.01:
 		return false
 
-	# Ermittle dominierende Himmelsrichtung
+	# Determine dominant cardinal direction
 	var direction := Vector3.ZERO
 	if abs(to_block.x) > abs(to_block.z):
 		direction = Vector3(sign(to_block.x), 0.0, 0.0)
 	else:
 		direction = Vector3(0.0, 0.0, sign(to_block.z))
 
-	# Achsen-Einschränkung prüfen
+	# Check axis restriction
 	if push_axis == PushAxis.X_ONLY and direction.x == 0.0:
 		_show_blocked_feedback(direction, true, player)
 		return false
@@ -130,10 +130,10 @@ func interact(player: Node) -> bool:
 		_show_blocked_feedback(direction, true, player)
 		return false
 
-	# Schieben ausführen
+	# Execute push
 	return push(direction, player, true)
 
-## Löst das Schieben durch physisches Dagegenlaufen (BUMP) aus
+## Triggers pushing via physical bumping (BUMP)
 func bump(player: Node, push_direction: Vector3 = Vector3.ZERO) -> bool:
 	if is_moving or not player:
 		return false
@@ -148,7 +148,7 @@ func bump(player: Node, push_direction: Vector3 = Vector3.ZERO) -> bool:
 	var dir := push_direction
 	dir.y = 0.0
 
-	# Falls keine Richtung übergeben wurde: berechne aus Spieler -> Block
+	# If no direction was passed: compute from player -> block
 	if dir.length_squared() < 0.01 and player is Node3D:
 		var to_block: Vector3 = target.global_position - (player as Node3D).global_position
 		to_block.y = 0.0
@@ -157,14 +157,14 @@ func bump(player: Node, push_direction: Vector3 = Vector3.ZERO) -> bool:
 	if dir.length_squared() < 0.01:
 		return false
 
-	# Ermittle dominierende Himmelsrichtung (4 Richtungen)
+	# Determine dominant cardinal direction (4 directions)
 	var cardinal_dir := Vector3.ZERO
 	if abs(dir.x) > abs(dir.z):
 		cardinal_dir = Vector3(sign(dir.x), 0.0, 0.0)
 	else:
 		cardinal_dir = Vector3(0.0, 0.0, sign(dir.z))
 
-	# Achsen-Einschränkung prüfen
+	# Check axis restriction
 	if push_axis == PushAxis.X_ONLY and cardinal_dir.x == 0.0:
 		_show_blocked_feedback(cardinal_dir, true, player)
 		return false
@@ -186,12 +186,12 @@ func push(direction: Vector3, player: Node = null, animate: bool = true) -> bool
 	var current_pos: Vector3 = target.global_position
 	var target_pos: Vector3 = current_pos + (direction.normalized() * step_distance)
 
-	# 1. Hindernis- und Bodenprüfung
+	# 1. Obstacle and floor check
 	if check_collision and not _is_path_clear(current_pos, target_pos):
 		_show_blocked_feedback(direction, animate, player)
 		return false
 
-	# 2. Bewegung ausführen
+	# 2. Execute movement
 	if _tween and _tween.is_valid():
 		_tween.kill()
 
@@ -253,7 +253,7 @@ func _is_path_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
 		if child is CollisionObject3D:
 			exclude_rids.append(child.get_rid())
 
-	# 1. Ermittle Dimensionen des Blocks (Breite, Tiefe, Höhe, Center-Offset)
+	# 1. Determine block dimensions (width, depth, height, center offset)
 	var col_shape_node := target.find_child("CollisionShape3D", true, false) as CollisionShape3D
 	var box_size: Vector3 = Vector3(1.15, 1.15, 1.15)
 	var center_offset: Vector3 = Vector3(0.0, 0.6, 0.0)
@@ -262,7 +262,7 @@ func _is_path_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
 		box_size = bs.size
 		center_offset = col_shape_node.position
 
-	# Leichter Inset (Margin), damit bündig anliegende Böden/Wände nicht fälschlich blockieren
+	# Slight inset (margin) so flush floors/walls do not falsely block
 	var test_shape := BoxShape3D.new()
 	test_shape.size = Vector3(
 		max(0.1, box_size.x - 0.08),
@@ -270,7 +270,7 @@ func _is_path_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
 		max(0.1, box_size.z - 0.08)
 	)
 
-	# 2. Zielort-Volumenprüfung (intersect_shape): Ist am Zielort bereits ein Objekt (Schild, NPC, Wand, Kiste)?
+	# 2. Destination volume check (intersect_shape): Is there already an object at the destination (sign, NPC, wall, crate)?
 	var dest_query := PhysicsShapeQueryParameters3D.new()
 	dest_query.shape = test_shape
 	dest_query.transform = Transform3D(Basis(), to_pos + center_offset)
@@ -283,7 +283,7 @@ func _is_path_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
 	if not dest_hits.is_empty():
 		return false
 
-	# 3. Pfad-Bewegungsprüfung (cast_motion): Steht etwas im Weg zwischen Start und Ziel?
+	# 3. Path motion check (cast_motion): Is something in the way between start and destination?
 	var sweep_query := PhysicsShapeQueryParameters3D.new()
 	sweep_query.shape = test_shape
 	sweep_query.transform = Transform3D(Basis(), from_pos + center_offset)
@@ -297,7 +297,7 @@ func _is_path_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
 	if motion_res.size() >= 2 and float(motion_res[0]) < 0.99:
 		return false
 
-	# 4. Multi-Ray Sweep zur Absicherung gegen dünne Kanten/Objekte
+	# 4. Multi-ray sweep as a safeguard against thin edges/objects
 	var delta_pos: Vector3 = to_pos - from_pos
 	var move_dir: Vector3 = delta_pos.normalized()
 	var perp_dir: Vector3 = Vector3(-move_dir.z, 0.0, move_dir.x)
@@ -323,7 +323,7 @@ func _is_path_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
 		if not hit.is_empty():
 			return false
 
-	# 5. Bodenprüfung am Zielort
+	# 5. Floor check at destination
 	if check_floor:
 		var floor_start := to_pos + Vector3(0.0, 0.4, 0.0)
 		var floor_end := to_pos + Vector3(0.0, -1.5, 0.0)
@@ -331,7 +331,7 @@ func _is_path_clear(from_pos: Vector3, to_pos: Vector3) -> bool:
 		floor_query.exclude = exclude_rids
 		var floor_hit: Dictionary = space.intersect_ray(floor_query)
 		if floor_hit.is_empty():
-			return false # Loch / Abgrund am Zielort
+			return false # Hole / abyss at destination
 
 	return true
 
@@ -345,7 +345,7 @@ func _show_blocked_feedback(direction: Vector3, animate: bool = true, player: No
 		tween.tween_property(target, "global_position", nudge_pos, 0.08)
 		tween.tween_property(target, "global_position", orig_pos, 0.08)
 
-	_show_toast("🛑", "BLOCKIERT", blocked_message)
+	_show_toast("🛑", "BLOCKED", blocked_message)
 
 	if hub and is_instance_valid(hub) and hub.has_method("emit_object_event"):
 		hub.call("emit_object_event", &"blocked", {
@@ -361,7 +361,7 @@ func reset_to_initial_position() -> void:
 			target.global_position = _initial_position
 			notify_state_changed()
 
-## Alias für Fernsteuerungen (z. B. Reset-Hebel via target_method = "reset_position")
+## Alias for remote controls (e.g., reset lever via target_method = "reset_position")
 func reset_position() -> void:
 	reset_to_initial_position()
 

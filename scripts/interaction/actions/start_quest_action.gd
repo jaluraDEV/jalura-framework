@@ -1,7 +1,7 @@
 class_name StartQuestAction
 extends ReactionAction
 
-## Aktion: Startet eine Quest über den QuestManager.
+## Action: Starts a quest via the QuestManager.
 
 @export var quest_id: String = ""
 

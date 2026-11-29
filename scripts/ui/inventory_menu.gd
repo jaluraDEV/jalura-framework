@@ -10,9 +10,9 @@ enum MenuTab {
 }
 
 enum EvidenceFilter {
-	EVIDENCE,  ## Asservate, Beweismittel & Quest-Items
-	TOOLS,     ## Werkzeuge, Ausrüstung & Movement-Gear
-	ALL        ## Alle Gegenstände
+	EVIDENCE,  ## Evidence, clues & quest items
+	TOOLS,     ## Tools, equipment & movement gear
+	ALL        ## All items
 }
 
 const TOTAL_SLOTS: int = 16
@@ -381,7 +381,7 @@ func _populate_cases_list() -> void:
 	if target_list.is_empty():
 		if cases_empty_label:
 			if _showing_completed:
-				cases_empty_label.text = "Noch keine abgeschlossenen Quests.\nAbgeschlossene Quests erscheinen hier."
+				cases_empty_label.text = "No completed quests yet.\nCompleted quests will appear here."
 			else:
 				cases_empty_label.text = "No active quests.\nTalk to NPCs to receive new tasks."
 			cases_empty_label.visible = true
@@ -482,7 +482,7 @@ func _populate_cases_list() -> void:
 		
 		if is_ready:
 			var turn_npc = quest.turn_in_npc_id if not quest.turn_in_npc_id.is_empty() else quest.giver_npc_id
-			sub_lbl.text = "★ BEREIT ZUR ABGABE (Auftraggeber: %s)" % turn_npc.capitalize()
+			sub_lbl.text = "★ READY TO TURN IN (Quest Giver: %s)" % turn_npc.capitalize()
 			sub_lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35, 1.0))
 		elif is_completed:
 			sub_lbl.text = "✓ Quest Completed"
@@ -517,13 +517,13 @@ func _populate_cases_list() -> void:
 func _get_category_tag(cat: QuestData.QuestCategory) -> String:
 	match cat:
 		QuestData.QuestCategory.MAIN:
-			return "[HAUPTAUFTRAG]"
+			return "[MAIN QUEST]"
 		QuestData.QuestCategory.SIDE:
-			return "[NEBENFALL]"
+			return "[SIDE QUEST]"
 		QuestData.QuestCategory.DISCOVERY:
-			return "[NOTIZEN]"
+			return "[NOTES]"
 		_:
-			return "[FALL]"
+			return "[QUEST]"
 
 func _select_case_button(quest: QuestData, selected_btn: Button) -> void:
 	_selected_quest_id = quest.id
@@ -549,14 +549,14 @@ func _show_case_details(quest: QuestData) -> void:
 	
 	case_detail_title.text = quest.title
 	
-	var cat_name := "NEBENFALL"
+	var cat_name := "SIDE QUEST"
 	match quest.category:
-		QuestData.QuestCategory.MAIN: cat_name = "HAUPTAUFTRAG"
-		QuestData.QuestCategory.SIDE: cat_name = "NEBENFALL"
-		QuestData.QuestCategory.DISCOVERY: cat_name = "NOTIZEN"
+		QuestData.QuestCategory.MAIN: cat_name = "MAIN QUEST"
+		QuestData.QuestCategory.SIDE: cat_name = "SIDE QUEST"
+		QuestData.QuestCategory.DISCOVERY: cat_name = "NOTES"
 		
-	var giver_name: String = quest.giver_npc_id.capitalize() if not quest.giver_npc_id.is_empty() else "Unbekannt"
-	case_detail_category.text = "[ %s ]  •  AUFTRAGGEBER: %s" % [cat_name, giver_name]
+	var giver_name: String = quest.giver_npc_id.capitalize() if not quest.giver_npc_id.is_empty() else "Unknown"
+	case_detail_category.text = "[ %s ]  •  QUEST GIVER: %s" % [cat_name, giver_name]
 	
 	# Status Badge & Case Closed Stamp
 	if is_completed:
@@ -566,7 +566,7 @@ func _show_case_details(quest: QuestData) -> void:
 			case_closed_stamp.visible = true
 			case_closed_stamp.rotation = -0.12
 	elif is_ready:
-		case_status_badge.text = "[ STATUS: ZIEL ERREICHT - ABGABE BEREIT ]"
+		case_status_badge.text = "[ STATUS: OBJECTIVE COMPLETE - READY TO TURN IN ]"
 		case_status_badge.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35, 1.0))
 		if case_closed_stamp:
 			case_closed_stamp.visible = false
@@ -598,7 +598,7 @@ func _show_case_details(quest: QuestData) -> void:
 			row.add_child(check_lbl)
 			
 			var desc_lbl := Label.new()
-			desc_lbl.text = "Finde %d %s" % [quest.target_item_count, quest.target_item_id.capitalize()]
+			desc_lbl.text = "Find %d %s" % [quest.target_item_count, quest.target_item_id.capitalize()]
 			desc_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			if noir_font:
 				desc_lbl.add_theme_font_override("font", noir_font)
@@ -650,7 +650,7 @@ func _show_case_details(quest: QuestData) -> void:
 			var item_name: String = item_data.name if item_data else quest.reward_item_id.capitalize()
 			reward_parts.append("%dx %s" % [maxi(quest.reward_item_count, 1), item_name])
 		if quest.energy_reward > 0:
-			reward_parts.append("%d Energie" % quest.energy_reward)
+			reward_parts.append("%d Energy" % quest.energy_reward)
 		if quest.coin_reward > 0:
 			reward_parts.append("%d Coins" % quest.coin_reward)
 			
@@ -665,7 +665,7 @@ func _clear_case_details() -> void:
 	if case_detail_category:
 		case_detail_category.text = "[ INVENTORY ]"
 	if case_status_badge:
-		case_status_badge.text = "[ STATUS: INAKTIV ]"
+		case_status_badge.text = "[ STATUS: INACTIVE ]"
 	if case_detail_desc:
 		case_detail_desc.text = "No details available for this entry."
 	if objectives_vbox:
@@ -740,7 +740,7 @@ func _create_slots() -> void:
 		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(icon_rect)
 		
-		# Placeholder Panel (für Items ohne Textur/Icon)
+		# Placeholder Panel (for items without texture/icon)
 		var placeholder_panel := PanelContainer.new()
 		placeholder_panel.name = "PlaceholderPanel"
 		placeholder_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -881,12 +881,12 @@ func refresh_inventory() -> void:
 		_:
 			active_list = evidence_items
 			if rucksack_label:
-				rucksack_label.text = "A S S E R V A T E N - L I S T E"
+				rucksack_label.text = "I T E M   L I S T"
 		
 	var occupied_count: int = mini(active_list.size(), TOTAL_SLOTS)
 	if capacity_label:
 		if inv.force_full:
-			capacity_label.text = "%d / %d (VOLL)" % [occupied_count, TOTAL_SLOTS]
+			capacity_label.text = "%d / %d (FULL)" % [occupied_count, TOTAL_SLOTS]
 		else:
 			match current_evidence_filter:
 				EvidenceFilter.TOOLS:
@@ -1058,9 +1058,9 @@ func _show_currency_details(curr_id: String) -> void:
 		
 	if data:
 		detail_title.text = data.name
-		detail_category.text = "HAUPT-ASSET"
+		detail_category.text = "MAIN ASSET"
 		detail_desc.text = data.description
-		detail_count.text = "Archiviert: %d" % count
+		detail_count.text = "Archived: %d" % count
 		if data.model_scene and preview_pivot:
 			var inst := data.model_scene.instantiate() as Node3D
 			preview_pivot.add_child(inst)
@@ -1068,15 +1068,15 @@ func _show_currency_details(curr_id: String) -> void:
 			_auto_fit_preview_model(inst)
 		else:
 			if no_model_label:
-				no_model_label.text = "[ %s ]\nKeine 3D-Aufnahme" % _get_item_placeholder_text(data.name)
+				no_model_label.text = "[ %s ]\nNo 3D Preview" % _get_item_placeholder_text(data.name)
 				no_model_label.visible = true
 	else:
 		detail_title.text = curr_id.capitalize()
-		detail_category.text = "HAUPT-ASSET"
+		detail_category.text = "MAIN ASSET"
 		detail_desc.text = "Currency for gear and upgrades."
-		detail_count.text = "Archiviert: %d" % count
+		detail_count.text = "Archived: %d" % count
 		if no_model_label:
-			no_model_label.text = "[ %s ]\nKeine 3D-Aufnahme" % _get_item_placeholder_text(curr_id)
+			no_model_label.text = "[ %s ]\nNo 3D Preview" % _get_item_placeholder_text(curr_id)
 			no_model_label.visible = true
 
 func _show_item_details(slot_idx: int) -> void:
@@ -1091,13 +1091,13 @@ func _show_item_details(slot_idx: int) -> void:
 				detail_category.add_theme_color_override("font_color", Color(0.96, 0.85, 0.35, 0.8))
 				detail_desc.text = "Equip tools and gear from your inventory."
 			EvidenceFilter.ALL:
-				detail_title.text = "Freies Fach"
+				detail_title.text = "Empty Slot"
 				detail_category.text = "[ INVENTORY ]"
 				detail_category.add_theme_color_override("font_color", Color(0.85, 0.75, 0.60, 0.8))
 				detail_desc.text = "This inventory slot is currently empty."
 			_:
-				detail_title.text = "Freies Fach"
-				detail_category.text = "[ LEERER PLATZ ]"
+				detail_title.text = "Empty Slot"
+				detail_category.text = "[ EMPTY SLOT ]"
 				detail_category.add_theme_color_override("font_color", Color(0.85, 0.75, 0.60, 0.8))
 				detail_desc.text = "This slot is empty. Collected items will appear here."
 		detail_count.text = "-"
@@ -1128,31 +1128,31 @@ func _show_item_details(slot_idx: int) -> void:
 			detail_category.text = "[ TOOLS & EQUIPMENT — ACTIVE ]"
 			detail_category.add_theme_color_override("font_color", Color(0.96, 0.85, 0.35, 1.0))
 		elif data.category == ItemData.Category.KEY_ITEM:
-			detail_category.text = "[ GEGENSTAND ]"
+			detail_category.text = "[ KEY ITEM ]"
 			detail_category.add_theme_color_override("font_color", Color(0.4, 0.85, 1.0, 1.0))
 		elif data.category == ItemData.Category.CONSUMABLE:
-			detail_category.text = "[ PROVIANT & VERBRAUCHSGUT ]"
+			detail_category.text = "[ PROVISIONS & CONSUMABLE ]"
 			detail_category.add_theme_color_override("font_color", Color(0.45, 0.90, 0.55, 1.0))
 		elif data.category == ItemData.Category.COLLECTIBLE:
 			detail_category.text = "[ COLLECTIBLES & TREASURES ]"
 			detail_category.add_theme_color_override("font_color", Color(0.85, 0.55, 0.95, 1.0))
 		else:
-			detail_category.text = "[ ASSERVAT & GEGENSTAND ]"
+			detail_category.text = "[ EVIDENCE & ITEM ]"
 			detail_category.add_theme_color_override("font_color", Color(0.85, 0.75, 0.60, 0.9))
 			
 		var hint := ""
 		match data.id:
 			"glider":
-				hint = "\n\n➔ EINSATZ: In der Luft [SPACE] halten zum Gleiten."
+				hint = "\n\n➔ USE: Hold [SPACE] in mid-air to glide."
 			"rail_shoe":
-				hint = "\n\n➔ EINSATZ: Auf Schienen springen zum Grinden."
+				hint = "\n\n➔ USE: Jump onto rails to grind."
 			"flashlight", "lamp":
 				hint = "\n\n➔ USE: Press [F] to toggle light."
 		detail_desc.text = data.description + hint
 		if data.category == ItemData.Category.TOOL:
 			detail_count.text = "Status: Equipped (%d / %d)" % [count, data.max_stack]
 		else:
-			detail_count.text = "Archiviert: %d / %d" % [count, data.max_stack]
+			detail_count.text = "Archived: %d / %d" % [count, data.max_stack]
 		
 		# 3D Model Instance in preview viewport
 		if data.model_scene and preview_pivot:
@@ -1162,16 +1162,16 @@ func _show_item_details(slot_idx: int) -> void:
 			_auto_fit_preview_model(inst)
 		else:
 			if no_model_label:
-				no_model_label.text = "[ %s ]\nKeine 3D-Aufnahme" % _get_item_placeholder_text(data.name)
+				no_model_label.text = "[ %s ]\nNo 3D Preview" % _get_item_placeholder_text(data.name)
 				no_model_label.visible = true
 	else:
 		detail_title.text = item_id.capitalize()
-		detail_category.text = "[ ASSERVAT ]"
+		detail_category.text = "[ ITEM ]"
 		detail_category.add_theme_color_override("font_color", Color(0.85, 0.75, 0.60, 0.9))
 		detail_desc.text = "An item from your inventory."
-		detail_count.text = "Archiviert: %d" % count
+		detail_count.text = "Archived: %d" % count
 		if no_model_label:
-			no_model_label.text = "[ %s ]\nKeine 3D-Aufnahme" % _get_item_placeholder_text(item_id)
+			no_model_label.text = "[ %s ]\nNo 3D Preview" % _get_item_placeholder_text(item_id)
 			no_model_label.visible = true
 
 func _auto_fit_preview_model(inst: Node3D) -> void:

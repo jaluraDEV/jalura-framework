@@ -2,9 +2,9 @@
 class_name JaluraQuestStudioView
 extends VBoxContainer
 
-## Hauptansicht des Jalura Quest Studios.
-## Ermöglicht das Durchsuchen, Analysieren und vollständige visuelle Editieren von Quests
-## mit Live-Daten, Dropdowns für Items/NPCs, Drehbuch-Dialogschreiber und 1-Klick-Speichern.
+## Main view of the Jalura Quest Studio.
+## Enables browsing, analyzing, and full visual editing of quests
+## with live data, dropdowns for items/NPCs, screenplay dialogue writer, and 1-click saving.
 
 const Scanner = preload("res://addons/jalura_toolkit/modules/quest_studio/quest_scanner.gd")
 
@@ -37,7 +37,7 @@ var btn_mode_graph: Button
 var delete_confirm_dialog: ConfirmationDialog
 var _quest_to_delete: Dictionary = {}
 
-# UI Controls (Links / Toolbar)
+# UI Controls (Left / Toolbar)
 var search_edit: LineEdit
 var lbl_quest_count: Label
 var cards_container: VBoxContainer
@@ -49,7 +49,7 @@ var btn_filter_main: Button
 var btn_filter_side: Button
 var btn_filter_discovery: Button
 
-# UI Controls (Rechte Editor-Spalte)
+# UI Controls (Right Editor Column)
 var edit_title: LineEdit
 var edit_id: LineEdit
 var opt_category: OptionButton
@@ -77,14 +77,14 @@ var spin_dance_duration: SpinBox
 var prerequisites_vbox: VBoxContainer
 var lbl_save_status: Label
 
-# Daten-Cache
+# Data Cache
 var _all_quests: Array[Dictionary] = []
 var _all_items: Array[Dictionary] = []
 var _known_npcs: Array[String] = []
 var _selected_quest: Dictionary = {}
-var _current_filter_cat: int = -1 # -1 = Alle, 0 = MAIN, 1 = SIDE, 2 = DISCOVERY
+var _current_filter_cat: int = -1 # -1 = All, 0 = MAIN, 1 = SIDE, 2 = DISCOVERY
 
-# Editierbare Zwischenspeicher für die aktive Quest
+# Editable buffers for the active quest
 var _edit_objectives: Array[Dictionary] = []
 var _edit_prerequisites: Array[String] = []
 
@@ -242,19 +242,19 @@ func _setup_ui() -> void:
 
 	split.add_child(right_panel)
 
-	# 3. Quest-Abhängigkeitsgraph
+	# 3. Quest Dependency Graph
 	quest_graph_view = QuestGraphViewScript.new()
 	quest_graph_view.open_quest_requested.connect(_on_graph_open_quest_requested)
 	if quest_graph_view.has_signal("delete_quest_requested"):
 		quest_graph_view.connect("delete_quest_requested", _prompt_delete_quest)
 	add_child(quest_graph_view)
 
-	# 4. 1-Klick Creator Dialog
+	# 4. 1-Click Creator Dialog
 	creator_dialog = CreatorDialogScript.new()
 	creator_dialog.quest_created.connect(_on_quest_created)
 	add_child(creator_dialog)
 
-	# 5. Lösch-Bestätigungs-Dialog
+	# 5. Delete Confirmation Dialog
 	delete_confirm_dialog = ConfirmationDialog.new()
 	delete_confirm_dialog.title = "⚠️ Delete Quest?"
 	delete_confirm_dialog.ok_button_text = "🗑️ Yes, permanently delete quest"
@@ -262,7 +262,7 @@ func _setup_ui() -> void:
 	delete_confirm_dialog.confirmed.connect(_on_delete_quest_confirmed)
 	add_child(delete_confirm_dialog)
 
-	# Initialen Modus aktivieren
+	# Activate initial mode
 	switch_to_mode(current_mode)
 
 
@@ -353,7 +353,7 @@ func refresh_all() -> void:
 	if quest_graph_view and quest_graph_view.visible:
 		quest_graph_view.load_and_build_graph()
 
-	# Wenn eine Quest aktiv war, wiederherstellen oder erste wählen
+	# If a quest was active, restore it or select the first one
 	if not _selected_quest.is_empty():
 		var found := false
 		for q in _all_quests:
@@ -477,19 +477,19 @@ func _create_quest_card(info: Dictionary) -> Button:
 	return btn
 
 
-## Wählt eine Quest aus und initialisiert den visuellen Editor
+## Selects a quest and initializes the visual editor
 func select_quest(info: Dictionary) -> void:
 	_selected_quest = info
 	empty_placeholder.hide()
 	detail_scroll.show()
 
-	# Zwischenspeicher für Objectives und Voraussetzungen entpacken
+	# Unpack buffers for objectives and prerequisites
 	_unpack_quest_for_editing(info["quest_data"])
 
-	# Liste auffrischen (aktiven Button highlighten)
+	# Refresh list (highlight active button)
 	_render_quest_list()
 
-	# Details & Editor aufbauen
+	# Build details & editor
 	_render_quest_editor(info)
 	quest_selected.emit(info)
 
@@ -530,7 +530,7 @@ func _build_empty_placeholder() -> Control:
 	return center
 
 
-## Entpackt die Quest-Ressource in eine editierbare Zwischenstruktur
+## Unpacks the quest resource into an editable intermediate structure
 func _unpack_quest_for_editing(qd: QuestData) -> void:
 	_edit_objectives.clear()
 	for obj in qd.objectives:
@@ -580,7 +580,7 @@ func _unpack_quest_for_editing(qd: QuestData) -> void:
 
 
 # ==========================================================
-# VISUELLER QUEST-EDITOR (FORMULAR)
+# VISUAL QUEST EDITOR (FORM)
 # ==========================================================
 
 func _render_quest_editor(info: Dictionary) -> void:
@@ -590,7 +590,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 
 	var qd: QuestData = info["quest_data"]
 
-	# 1. Action-Toolbar (Speichern, Verwerfen, Status)
+	# 1. Action Toolbar (Save, Discard, Status)
 	var action_bar := PanelContainer.new()
 	var act_hbox := HBoxContainer.new()
 	act_hbox.add_theme_constant_override("separation", 10)
@@ -641,7 +641,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	grid_base.add_theme_constant_override("h_separation", 16)
 	grid_base.add_theme_constant_override("v_separation", 8)
 
-	# Titel
+	# Title
 	grid_base.add_child(_create_field_label("Quest Title:"))
 	edit_title = LineEdit.new()
 	edit_title.text = qd.title
@@ -702,7 +702,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	)
 	grid_base.add_child(turn_box)
 
-	# Priorität
+	# Priority
 	grid_base.add_child(_create_field_label("Priority for NPC:"))
 	spin_priority = SpinBox.new()
 	spin_priority.min_value = 0
@@ -713,7 +713,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 
 	sec_base.add_child(grid_base)
 
-	# Beschreibung
+	# Description
 	sec_base.add_child(_create_field_label("Description (Journal / Overview):"))
 	edit_description = TextEdit.new()
 	edit_description.custom_minimum_size = Vector2(0, 54)
@@ -721,7 +721,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	edit_description.placeholder_text = "Short summary for the journal..."
 	sec_base.add_child(edit_description)
 
-	# Checkboxen
+	# Checkboxes
 	var chk_box := HBoxContainer.new()
 	chk_box.add_theme_constant_override("separation", 16)
 
@@ -746,10 +746,10 @@ func _render_quest_editor(info: Dictionary) -> void:
 	sec_base.add_child(chk_box)
 	detail_container.add_child(sec_base)
 
-	# 3. Sektion: Ziele (Objectives) Baukasten
+	# 3. Section: Objectives Builder
 	var sec_obj := _create_section_card("🎯 Tasks & Objectives")
 
-	# Buttons zum Hinzufügen von Zielen
+	# Buttons to add objectives
 	var add_obj_bar := HBoxContainer.new()
 	add_obj_bar.add_theme_constant_override("separation", 8)
 
@@ -787,7 +787,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	_render_objectives_list()
 	detail_container.add_child(sec_obj)
 
-	# 4. Sektion: Drehbuch-Dialoge
+	# 4. Section: Screenplay Dialogues
 	var sec_dia := _create_section_card("💬 Dialogues & Conversations (Script Format)")
 	var hint_dia := Label.new()
 	hint_dia.text = "💡 Tip: Each new line in the text field corresponds to one dialogue bubble in-game."
@@ -795,7 +795,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	hint_dia.add_theme_font_size_override("font_size", 11)
 	sec_dia.add_child(hint_dia)
 
-	# 1. Angebot
+	# 1. Offer
 	sec_dia.add_child(_create_field_label("📜 1. Offer (When NPC offers quest):"))
 	txt_dialogue_offer = TextEdit.new()
 	txt_dialogue_offer.custom_minimum_size = Vector2(0, 68)
@@ -803,7 +803,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	txt_dialogue_offer.placeholder_text = "First dialogue bubble...\nSecond dialogue bubble..."
 	sec_dia.add_child(txt_dialogue_offer)
 
-	# 2. Erinnerung
+	# 2. Reminder
 	sec_dia.add_child(_create_field_label("⏳ 2. Reminder (While quest is active):"))
 	txt_dialogue_reminder = TextEdit.new()
 	txt_dialogue_reminder.custom_minimum_size = Vector2(0, 54)
@@ -811,7 +811,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	txt_dialogue_reminder.placeholder_text = "What the NPC says while searching..."
 	sec_dia.add_child(txt_dialogue_reminder)
 
-	# 3. Abgabe
+	# 3. Turn-in
 	sec_dia.add_child(_create_field_label("🎁 3. Turn-in (When all objectives are met):"))
 	txt_dialogue_turn_in = TextEdit.new()
 	txt_dialogue_turn_in.custom_minimum_size = Vector2(0, 68)
@@ -819,7 +819,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	txt_dialogue_turn_in.placeholder_text = "Big thank you and giving the reward..."
 	sec_dia.add_child(txt_dialogue_turn_in)
 
-	# 4. Danach
+	# 4. Afterwards
 	sec_dia.add_child(_create_field_label("💭 4. Afterwards (Future conversations after completion):"))
 	txt_dialogue_after = TextEdit.new()
 	txt_dialogue_after.custom_minimum_size = Vector2(0, 54)
@@ -829,14 +829,14 @@ func _render_quest_editor(info: Dictionary) -> void:
 
 	detail_container.add_child(sec_dia)
 
-	# 5. Sektion: Belohnungen & Voraussetzungen
+	# 5. Section: Rewards & Prerequisites
 	var sec_rew := _create_section_card("🎁 Rewards & Prerequisites")
 	var grid_rew := GridContainer.new()
 	grid_rew.columns = 2
 	grid_rew.add_theme_constant_override("h_separation", 16)
 	grid_rew.add_theme_constant_override("v_separation", 8)
 
-	# Münzen
+	# Coins
 	grid_rew.add_child(_create_field_label("Coins / Reward Money:"))
 	spin_coins = SpinBox.new()
 	spin_coins.min_value = 0
@@ -844,7 +844,7 @@ func _render_quest_editor(info: Dictionary) -> void:
 	spin_coins.value = qd.coin_reward
 	grid_rew.add_child(spin_coins)
 
-	# Energie
+	# Energy
 	grid_rew.add_child(_create_field_label("Energy / Stamina:"))
 	spin_energy = SpinBox.new()
 	spin_energy.min_value = 0
@@ -944,7 +944,7 @@ func _build_objective_editor_card(index: int, data: Dictionary) -> PanelContaine
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 6)
 
-	# Header-Zeile mit Icon, Typ, Reorder & Delete
+	# Header row with icon, type, reorder & delete
 	var top_row := HBoxContainer.new()
 	top_row.add_theme_constant_override("separation", 8)
 
@@ -1006,7 +1006,7 @@ func _build_objective_editor_card(index: int, data: Dictionary) -> PanelContaine
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 6)
 
-	# Beschreibung
+	# Description
 	grid.add_child(_create_field_label("Description:"))
 	var line_desc := LineEdit.new()
 	line_desc.text = data["description"]
@@ -1230,7 +1230,7 @@ func _render_prerequisites_list() -> void:
 
 
 func _add_prerequisite_row() -> void:
-	# Erste andere Quest als Standard wählen
+	# Choose first other quest as default
 	var default_id := ""
 	for q in _all_quests:
 		if q["id"] != _selected_quest.get("id", ""):
@@ -1243,7 +1243,7 @@ func _add_prerequisite_row() -> void:
 
 
 # ==========================================================
-# SPEICHERN DER QUEST
+# SAVING THE QUEST
 # ==========================================================
 
 func save_current_quest() -> void:
@@ -1253,7 +1253,7 @@ func save_current_quest() -> void:
 	var qd: QuestData = _selected_quest["quest_data"]
 	var file_path: String = _selected_quest["file_path"]
 
-	# 1. Basisdaten & Einstellungen übertragen
+	# 1. Transfer base data & settings
 	qd.title = edit_title.text.strip_edges()
 	qd.id = edit_id.text.strip_edges().to_snake_case()
 	qd.category = opt_category.selected
@@ -1267,13 +1267,13 @@ func save_current_quest() -> void:
 	qd.auto_start = chk_auto_start.button_pressed
 	qd.consume_items_on_turn_in = chk_consume_items.button_pressed
 
-	# 2. Drehbuch-Dialoge übertragen
+	# 2. Transfer screenplay dialogues
 	qd.offer_dialogue = _text_to_lines(txt_dialogue_offer.text)
 	qd.reminder_dialogue = _text_to_lines(txt_dialogue_reminder.text)
 	qd.turn_in_dialogue = _text_to_lines(txt_dialogue_turn_in.text)
 	qd.after_dialogue = _text_to_lines(txt_dialogue_after.text)
 
-	# 3. Objectives neu zusammenbauen
+	# 3. Rebuild objectives
 	qd.objectives.clear()
 	for obj_data in _edit_objectives:
 		var new_obj: QuestObjective = null
@@ -1308,7 +1308,7 @@ func save_current_quest() -> void:
 			new_obj.hidden_until_active = obj_data.get("hidden", false)
 			qd.objectives.append(new_obj)
 
-	# 4. Voraussetzungen übertragen
+	# 4. Transfer prerequisites
 	qd.prerequisites.clear()
 	for prereq_id in _edit_prerequisites:
 		if not prereq_id.is_empty():
@@ -1316,7 +1316,7 @@ func save_current_quest() -> void:
 			cond.quest_id = prereq_id
 			qd.prerequisites.append(cond)
 
-	# 5. Belohnungen übertragen
+	# 5. Transfer rewards
 	qd.coin_reward = int(spin_coins.value)
 	qd.energy_reward = int(spin_energy.value)
 
@@ -1326,13 +1326,13 @@ func save_current_quest() -> void:
 	qd.reward_item_count = int(spin_reward_count.value)
 	qd.completion_dance_duration = spin_dance_duration.value
 
-	# 6. Auf Festplatte speichern
+	# 6. Save to disk
 	var save_res := ResourceSaver.save(qd, file_path)
 	if save_res == OK:
 		lbl_save_status.text = "✅ Saved successfully!"
 		print_rich("[color=green][b]✔ [Jalura Quest Studio][/b][/color] Quest saved: [b]%s[/b] -> [u]%s[/u]" % [qd.title, file_path])
 
-		# Timer zum Ausblenden des Status-Texts
+		# Timer to hide status text
 		if is_inside_tree() and get_tree():
 			var timer := get_tree().create_timer(3.0)
 			timer.timeout.connect(func():
@@ -1340,7 +1340,7 @@ func save_current_quest() -> void:
 					lbl_save_status.text = ""
 			)
 
-		# Cache & Liste links in-place auffrischen
+		# Refresh cache & left list in-place
 		_selected_quest = Scanner._create_quest_info(qd, file_path)
 		for i in range(_all_quests.size()):
 			if _all_quests[i]["file_path"] == file_path:

@@ -2,9 +2,9 @@
 class_name ObjWobble
 extends InteractiveObject
 
-## Vorlage für dekorative Wackel-Objekte (ObjWobble / Fässer, Büsche, Poller).
-## Exponiert wichtige Einstellungen direkt auf dem Wurzel-Node im Inspector.
-## Leitet Eigenschaften an das untergeordnete WobbleBehavior weiter.
+## Template for decorative wobble objects (ObjWobble / barrels, bushes, bollards).
+## Exposes important settings directly on the root node in the Inspector.
+## Forwards properties to the child WobbleBehavior.
 
 @export_group("Wobble Properties")
 @export var wobble_angle: float = 14.0:

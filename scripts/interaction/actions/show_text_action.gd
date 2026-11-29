@@ -1,7 +1,7 @@
 class_name ShowTextAction
 extends ReactionAction
 
-## Aktion: Öffnet eine Text-/Dialogbox über das HUD-System.
+## Action: Opens a text/dialogue box via the HUD system.
 
 @export var speaker: String = ""
 @export_multiline var lines: Array[String] = []

@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 
-## Jalura Toolkit: Zentrales Editor-Plugin für Leveldesign, Wegenetz und Objekterstellung.
+## Jalura Toolkit: Central editor plugin for level design, path networks, and object creation.
 
 const Generator = preload("res://addons/jalura_toolkit/modules/object_converter/object_converter_generator.gd")
 const ContextMenuPlugin = preload("res://addons/jalura_toolkit/modules/object_converter/object_converter_context_menu.gd")
@@ -27,60 +27,60 @@ var palette_dock: Control
 var path_rail_inspector_plugin: EditorInspectorPlugin
 
 func _enter_tree() -> void:
-	# 1. Dialoge initialisieren
+	# 1. Initialize dialogs
 	converter_dialog = ConverterDialog.new()
 	EditorInterface.get_base_control().add_child(converter_dialog)
 
 	item_converter_dialog = ItemConverterDialog.new()
 	EditorInterface.get_base_control().add_child(item_converter_dialog)
 
-	# 2. FileSystem-Kontextmenü für 3D-Modelle registrieren
+	# 2. Register FileSystem context menu for 3D models
 	if ClassDB.class_exists("EditorContextMenuPlugin"):
 		context_menu_plugin = ContextMenuPlugin.new()
 		context_menu_plugin.convert_requested.connect(_on_convert_requested)
 		add_context_menu_plugin(EditorContextMenuPlugin.CONTEXT_SLOT_FILESYSTEM, context_menu_plugin)
 
-	# 3. Menüeinträge unter Projekt -> Tools
+	# 3. Menu entries under Project -> Tools
 	add_tool_menu_item("Jalura Toolkit: Object Converter...", _open_converter_dialog)
 	add_tool_menu_item("Jalura Toolkit: New Inventory Item...", _open_item_converter_dialog)
 
-	# 4. Live-Diagnose & Validator Dock (Bottom Panel)
+	# 4. Live Diagnostics & Validator Dock (Bottom Panel)
 	validator_dock = ValidatorDock.new()
-	validator_button = add_control_to_bottom_panel(validator_dock, "🛡️ Jalura Diagnose")
+	validator_button = add_control_to_bottom_panel(validator_dock, "🛡️ Jalura Diagnostics")
 	if validator_dock is JaluraValidatorDock:
 		(validator_dock as JaluraValidatorDock).bottom_bar_button = validator_button
 
-	# 5. 3D Viewport Gizmos (Verbindungslinien für Hebel, Schalter & Türen)
+	# 5. 3D Viewport Gizmos (connection lines for levers, switches & doors)
 	target_link_gizmo = TargetLinkGizmoPlugin.new()
 	add_node_3d_gizmo_plugin(target_link_gizmo)
 
-	# 5b. 3D Viewport Gizmos (Diorama-Kameraschienen & Bewegungsgrenzen)
+	# 5b. 3D Viewport Gizmos (diorama camera rails & movement bounds)
 	camera_rail_gizmo = CameraRailGizmoPlugin.new()
 	add_node_3d_gizmo_plugin(camera_rail_gizmo)
 
-	# 6. Zentrales Studio (Hauptansicht im Editor: Weltkarte & Quests)
+	# 6. Central Studio (main editor screen: World Map & Quests)
 	studio_container = JaluraStudioContainer.new()
 	EditorInterface.get_editor_main_screen().add_child(studio_container)
 	studio_container.hide()
 
-	# 7. Leveldesign Asset-Palette (Dock in Seitenleiste)
+	# 7. Level Design Asset Palette (sidebar dock)
 	palette_dock = AssetPaletteDock.new()
 	if palette_dock is JaluraAssetPaletteDock:
 		(palette_dock as JaluraAssetPaletteDock).plugin = self
 	add_control_to_dock(EditorPlugin.DOCK_SLOT_RIGHT_UL, palette_dock)
 	set_input_event_forwarding_always_enabled()
 
-	# 8. Inspector Plugin für Wege (TrailPath3D) & Rails (Rail3D)
+	# 8. Inspector Plugin for Paths (TrailPath3D) & Rails (Rail3D)
 	path_rail_inspector_plugin = PathRailInspectorPluginClass.new()
 	(path_rail_inspector_plugin as PathRailInspectorPlugin).toolkit_plugin = self
 	add_inspector_plugin(path_rail_inspector_plugin)
 
-	# Auto-Refresh für Gizmos bei Selektion und Szenenwechsel
+	# Auto-refresh gizmos on selection and scene change
 	if EditorInterface.get_selection():
 		EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	scene_changed.connect(_on_scene_changed)
 
-	# Aktuell geöffnete Szene sofort aktualisieren
+	# Immediately refresh the currently open scene
 	call_deferred("_refresh_current_scene_gizmos")
 
 	print_rich("[color=green][b]✔ [Jalura Toolkit][/b][/color] Editor Plugin loaded successfully.")
@@ -162,7 +162,7 @@ func _make_visible(visible: bool) -> void:
 
 
 # ==========================================
-# 3D VIEWPORT INPUT FORWARDING (STEMPEL & WEG/RAIL ZEICHNEN)
+# 3D VIEWPORT INPUT FORWARDING (STAMP & PATH/RAIL DRAWING)
 # ==========================================
 
 func _forward_3d_gui_input(viewport_camera: Camera3D, event: InputEvent) -> int:
@@ -206,7 +206,7 @@ func _on_convert_requested(paths: PackedStringArray, type_key: String) -> void:
 	if paths.is_empty():
 		return
 
-	# 1. Neues modulares Inventar-Item Dialog
+	# 1. New modular inventory item dialog
 	if type_key == "item_dialog":
 		for p in paths:
 			var ext := p.get_extension().to_lower()
@@ -216,7 +216,7 @@ func _on_convert_requested(paths: PackedStringArray, type_key: String) -> void:
 				return
 		return
 
-	# 2. Neues modulares Inventar-Item (Schnell-Modus)
+	# 2. New modular inventory item (Quick mode)
 	if type_key == "item_quick":
 		var item_count := 0
 		for p in paths:
@@ -230,7 +230,7 @@ func _on_convert_requested(paths: PackedStringArray, type_key: String) -> void:
 			print_rich("[color=green][b]✔ [Jalura Toolkit][/b][/color] Quick creation: %d item(s) & pickups generated successfully." % item_count)
 		return
 
-	# 3. Weltobjekt Benutzerdefiniert Dialog
+	# 3. Custom world object dialog
 	if type_key == "custom":
 		for p in paths:
 			var ext := p.get_extension().to_lower()
@@ -239,7 +239,7 @@ func _on_convert_requested(paths: PackedStringArray, type_key: String) -> void:
 				return
 		return
 
-	# 4. Direkte 1-Klick Konvertierung für Weltobjekte
+	# 4. Direct 1-click conversion for world objects
 	var count := 0
 	var single_target := (paths.size() == 1)
 

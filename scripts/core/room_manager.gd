@@ -62,7 +62,7 @@ func enter_room(target_scene_path: String, spawn_id: String = "default", return_
 	# Change scene
 	var err := get_tree().change_scene_to_file(target_scene_path)
 	if err != OK:
-		push_error("RoomManager: Konnte Raum-Szene nicht laden: " + target_scene_path)
+		push_error("RoomManager: Could not load room scene: " + target_scene_path)
 		await _fade(1.0, 0.0, 0.2)
 		is_transitioning = false
 		return
@@ -93,7 +93,7 @@ func exit_room() -> void:
 	is_transitioning = true
 	
 	if overworld_scene_path.is_empty():
-		push_error("RoomManager: exit_room() ohne overworld_scene_path aufgerufen.")
+		push_error("RoomManager: exit_room() called without overworld_scene_path.")
 		is_transitioning = false
 		return
 		
@@ -108,7 +108,7 @@ func exit_room() -> void:
 	
 	var err := get_tree().change_scene_to_file(overworld_scene_path)
 	if err != OK:
-		push_error("RoomManager: Konnte Overworld-Szene nicht laden: " + overworld_scene_path)
+		push_error("RoomManager: Could not load overworld scene: " + overworld_scene_path)
 		await _fade(1.0, 0.0, 0.2)
 		is_transitioning = false
 		return

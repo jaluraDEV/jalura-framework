@@ -2,10 +2,10 @@
 class_name ObjPickup
 extends InteractiveObject
 
-## Vorlage für aufsammelbare Welt-Items (Pickups).
-## Exponiert wichtige Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" bearbeitet werden können.
-## Leitet Item-Definition, Menge, Verschwinden und Prompts an das untergeordnete PickableBehavior weiter.
+## Template for pickable world items (Pickups).
+## Exposes important settings directly on the root node in the Inspector,
+## so they can be edited without "Editable Children".
+## Forwards item definition, amount, disappearing, and prompts to the child PickableBehavior.
 @export_group("Pickup Settings")
 @export var item_data: ItemData:
 	set(val):

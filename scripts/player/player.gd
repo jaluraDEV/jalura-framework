@@ -1212,7 +1212,7 @@ func _execute_jump() -> void:
 	_play_anim(_get_jump_anim(), 0.08)
 	_set_anim_speed(1.25)
 
-## Katapultiert Barnaby in die Luft (z. B. durch Trampoline, Sprung-Plattformen oder externe Impulse).
+## Launches Barnaby into the air (e.g. via trampolines, jump pads, or external impulses).
 func bounce(force: float = 16.0, forward_boost: Vector3 = Vector3.ZERO, is_super: bool = false) -> void:
 	if current_state == State.GLIDE:
 		_exit_glide(State.JUMP)
@@ -1538,13 +1538,13 @@ func _exit_rail_grind(next_state: State = State.FALL) -> void:
 	if visual:
 		visual.rotation = Vector3.ZERO
 
-## Dynamischer Höhenabstand basierend auf Schienenrohr-Radius (damit Schuhe immer bündig aufsitzen)
+## Dynamic height offset based on rail pipe radius (so shoes always sit flush)
 func _get_grind_height_offset(rail: Path3D) -> float:
 	if rail and "pipe_radius" in rail:
 		return float(rail.pipe_radius) + (rail_grind_height_offset - 0.075)
 	return rail_grind_height_offset
 
-## Berechnet stabile Weltposition, Fahrtrichtung, Normalenvektor und Drehungsbasis für Rails
+## Calculates stable world position, travel direction, normal vector, and rotation basis for rails
 func _get_rail_grind_pose(rail: Path3D, offset: float, direction: float) -> Dictionary:
 	if not rail or not rail.curve:
 		return {

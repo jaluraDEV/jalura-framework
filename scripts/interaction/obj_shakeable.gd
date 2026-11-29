@@ -2,10 +2,10 @@
 class_name ObjShakeable
 extends InteractiveObject
 
-## Vorlage für schüttelbare Welt-Objekte (z. B. Bäume, Sträucher, Kisten, Automaten).
-## Exponiert wichtige Baustein-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" bearbeitet werden können.
-## Leitet Drops, Cooldowns, Limits und Prompts an das untergeordnete ShakeableBehavior weiter.
+## Template for shakeable world objects (e.g., trees, bushes, crates, vending machines).
+## Exposes important behavior settings directly on the root node in the Inspector,
+## so they can be edited without "Editable Children".
+## Forwards drops, cooldowns, limits, and prompts to the child ShakeableBehavior.
 @export_group("Drop Settings")
 @export var drop_item_data: ItemData:
 	set(val):
@@ -22,7 +22,7 @@ extends InteractiveObject
 		drop_amount = maxi(1, val)
 		_sync_shakeable_properties()
 
-## Maximale Anzahl Drops pro Spielstand (-1 oder 0 für unendlich)
+## Maximum number of drops per savegame (-1 or 0 for unlimited)
 @export var max_drops: int = 1:
 	set(val):
 		max_drops = val

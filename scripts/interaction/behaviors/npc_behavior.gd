@@ -2,37 +2,37 @@
 class_name NPCBehavior
 extends ObjectBehavior
 
-## Baustein: NPC & QuestGiver-Brücke (ObjNPC).
-## Verbindet modulare InteractiveObjects mit dem QuestManager und Dialogue-System.
-## Unterstützt Plandialoge (idle_dialogue), automatische Blickrichtung zum Spieler,
-## Quest-Lifecycle-Events ('talked', 'talk_finished', 'quest_started', 'quest_completed')
-## und Auslöser/Trigger auf Dialog-Abschluss.
+## Behavior: NPC & QuestGiver bridge (ObjNPC).
+## Connects modular InteractiveObjects with the QuestManager and dialogue system.
+## Supports idle dialogues (idle_dialogue), automatic facing toward the player,
+## quest lifecycle events ('talked', 'talk_finished', 'quest_started', 'quest_completed'),
+## and triggers on dialogue completion.
 
 signal talk_started(player: Node)
 signal talk_finished(player: Node)
 
 @export_group("NPC Identification")
-@export var npc_id: String = "" ## ID für Quests im QuestManager (z. B. "grantelbart", "hildegard"). Wenn leer, wird idle_dialogue genutzt.
-@export var display_name: String = "NPC" ## Angezeigter Name im Dialogfenster
+@export var npc_id: String = "" ## ID for quests in QuestManager (e.g., "grantelbart", "hildegard"). If empty, idle_dialogue is used.
+@export var display_name: String = "NPC" ## Displayed name in the dialogue window
 
 @export_group("Dialogue & Prompts")
-@export var prompt_text: String = "Sprechen":
+@export var prompt_text: String = "Talk":
 	set(val):
 		prompt_text = val
 		notify_state_changed()
 
-@export var idle_dialogue: Array = ["Ahoi! Wie kann ich dir helfen?"]:
+@export var idle_dialogue: Array = ["Ahoy! How can I help you?"]:
 	set(val):
 		var typed: Array[String] = []
 		for line in val:
 			typed.append(str(line))
 		idle_dialogue = typed
 		notify_state_changed()
-@export var priority: int = 20 ## Hohe Priorität (20), damit Gesprächs-Prompt Vorrang vor allgemeinen Aktionen hat
+@export var priority: int = 20 ## High priority (20) so the talk prompt takes precedence over general actions
 
 @export_group("Behavior & Visuals")
-@export var face_player: bool = true ## Dreht den NPC beim Ansprechen zum Spieler
-@export var turn_speed: float = 0.25 ## Dauer der Drehung in Sekunden
+@export var face_player: bool = true ## Rotates the NPC toward the player when spoken to
+@export var turn_speed: float = 0.25 ## Duration of the rotation in seconds
 
 var _is_talking: bool = false
 var _current_player: Node = null
@@ -70,7 +70,7 @@ func get_priority() -> int:
 func get_prompt() -> String:
 	if not prompt_text.is_empty():
 		return prompt_text
-	return "Mit %s sprechen" % display_name
+	return "Talk to %s" % display_name
 
 func interact(player: Node) -> bool:
 	if _is_talking:
@@ -82,11 +82,11 @@ func interact(player: Node) -> bool:
 
 	_current_player = player
 
-	# Zum Spieler drehen
+	# Turn toward player
 	if face_player and player is Node3D:
 		_face_node(player as Node3D)
 
-	# Dialog aus QuestManager oder Fallback holen
+	# Fetch dialogue from QuestManager or fallback
 	var lines: Array = []
 	var on_finished: Callable = Callable()
 
@@ -112,13 +112,13 @@ func interact(player: Node) -> bool:
 			"display_name": display_name
 		})
 
-	# Dialog über HUD starten
+	# Start dialogue via HUD
 	if hud and hud.has_method("start_dialogue"):
 		hud.start_dialogue(display_name, lines, func():
 			_on_dialogue_finished(on_finished)
 		)
 	else:
-		# Fallback ohne HUD (z. B. Headless Tests)
+		# Fallback without HUD (e.g., headless tests)
 		call_deferred("_on_dialogue_finished", on_finished)
 
 	return true

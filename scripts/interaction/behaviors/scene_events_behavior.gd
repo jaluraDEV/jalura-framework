@@ -2,14 +2,14 @@
 class_name SceneEventsBehavior
 extends ObjectBehavior
 
-## Baustein: Meldet Szenen-Ereignisse (scene_entered, scene_first_entered) an den InteractiveObject-Hub,
-## damit universelle ObjectTrigger darauf reagieren können (Dialoge, Toasts, Flags, Quests etc.).
+## Behavior: Reports scene events (scene_entered, scene_first_entered) to the InteractiveObject hub,
+## so universal ObjectTriggers can react to them (dialogues, toasts, flags, quests, etc.).
 
 signal scene_entered(scene_id: StringName, is_first: bool)
 signal scene_first_entered(scene_id: StringName)
 
 @export var auto_trigger: bool = true
-@export var delay_seconds: float = 0.05 ## Kurze Verzögerung, damit HUD und Kamera vollständig bereit sind
+@export var delay_seconds: float = 0.05 ## Short delay so HUD and camera are fully ready
 
 var _has_triggered_this_load: bool = false
 var _first_entry_fired: bool = false
@@ -74,7 +74,7 @@ func _trigger_events() -> void:
 		hub.call("emit_object_event", &"scene_entered", event_data)
 
 # ==========================================
-# SAVE / LOAD PERSISTENZ
+# SAVE / LOAD PERSISTENCE
 # ==========================================
 
 func get_save_state() -> Dictionary:

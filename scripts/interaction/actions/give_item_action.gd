@@ -1,10 +1,10 @@
 class_name GiveItemAction
 extends ReactionAction
 
-## Aktion: Fügt dem Spieler ein Item über das InventoryManager-System hinzu.
+## Action: Adds an item to the player via the InventoryManager system.
 
 @export var item: ItemData
-@export var item_id: String = "" ## Fallback/Direkt-ID falls keine Resource gewählt ist
+@export var item_id: String = "" ## Fallback/direct ID if no resource is selected
 @export var amount: int = 1
 
 func execute(ctx: Dictionary) -> void:

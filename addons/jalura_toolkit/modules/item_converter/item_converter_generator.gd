@@ -2,27 +2,27 @@
 class_name JaluraItemConverterGenerator
 extends RefCounted
 
-## Generator für das modulare Item-System in Jalura.
-## Erzeugt aus einem 3D-Modell (.glb/.gltf/.obj):
-## 1. Eine ItemData-Ressource (.tres) in res://resources/items/
-## 2. Eine fertige PickableItem-Szene (.tscn) in res://scenes/items/
-## 3. Registriert das Item für Inventar, Savegames und die Leveldesign-Palette.
+## Generator for the modular item system in Jalura.
+## Generates from a 3D model (.glb/.gltf/.obj):
+## 1. An ItemData resource (.tres) in res://resources/items/
+## 2. A ready-to-use PickableItem scene (.tscn) in res://scenes/items/
+## 3. Registers the item for inventory, savegames, and the level design palette.
 
 const ItemDataScript = preload("res://scripts/data/item_data.gd")
 const PickableItemScript = preload("res://scripts/interaction/pickable_item.gd")
 const InteractableScript = preload("res://scripts/interaction/interactable.gd")
 
-## Erstellt ItemData (.tres) und optional PickableItem (.tscn) aus einem 3D-Modell
+## Creates ItemData (.tres) and optionally PickableItem (.tscn) from a 3D model
 static func create_item_from_model(glb_path: String, config: Dictionary = {}) -> Dictionary:
 	if not FileAccess.file_exists(glb_path):
-		var err := "Datei nicht gefunden: %s" % glb_path
+		var err := "File not found: %s" % glb_path
 		push_error("[Jalura Item Converter] " + err)
 		return {"success": false, "error": err}
 
 	var base_name: String = glb_path.get_file().get_basename()
 	var raw_id: String = base_name.trim_prefix("item_").trim_prefix("prop_").trim_prefix("obj_").to_snake_case()
 
-	# Konfiguration auslesen mit schlauen Defaults
+	# Read configuration with smart defaults
 	var item_id: String = config.get("id", raw_id).strip_edges().to_snake_case()
 	if item_id.is_empty():
 		item_id = raw_id
@@ -49,20 +49,20 @@ static func create_item_from_model(glb_path: String, config: Dictionary = {}) ->
 	var can_drop: bool = config.get("can_drop", not is_currency and category_idx not in [2, 4])
 	var description: String = config.get("description", "")
 	if description.is_empty():
-		description = "Ein nützlicher Gegenstand: %s." % item_name
+		description = "A useful item: %s." % item_name
 
 	var item_res_dir: String = config.get("item_res_dir", "res://resources/items")
 	var pickup_scene_dir: String = config.get("pickup_scene_dir", "res://scenes/items")
 	var create_pickup_scene: bool = config.get("create_pickup_scene", true)
 
-	# 1. 3D-Modell Scene laden
+	# 1. Load 3D model scene
 	var model_scene := load(glb_path) as PackedScene
 	if not model_scene:
-		var err := "3D-Modell konnte nicht als PackedScene geladen werden: %s" % glb_path
+		var err := "3D model could not be loaded as PackedScene: %s" % glb_path
 		push_error("[Jalura Item Converter] " + err)
 		return {"success": false, "error": err}
 
-	# 2. Icon suchen (z. B. in res://assets/ui/icons/<id>.png)
+	# 2. Search for icon (e.g. in res://assets/ui/icons/<id>.png)
 	var icon_tex: Texture2D = null
 	var possible_icon_paths = [
 		config.get("icon_path", ""),
@@ -77,7 +77,7 @@ static func create_item_from_model(glb_path: String, config: Dictionary = {}) ->
 			if icon_tex:
 				break
 
-	# 3. ItemData Ressource erstellen und speichern
+	# 3. Create and save ItemData resource
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(item_res_dir))
 	var item_res_path: String = item_res_dir.path_join("%s.tres" % item_id)
 
@@ -97,13 +97,13 @@ static func create_item_from_model(glb_path: String, config: Dictionary = {}) ->
 
 	var save_err := ResourceSaver.save(item_data, item_res_path)
 	if save_err != OK:
-		var err := "Fehler beim Speichern von ItemData unter %s (Code: %d)" % [item_res_path, save_err]
+		var err := "Error saving ItemData at %s (Code: %d)" % [item_res_path, save_err]
 		push_error("[Jalura Item Converter] " + err)
 		return {"success": false, "error": err}
 
-	print_rich("[color=green][b]✔ [Jalura Item Converter][/b][/color] ItemData erstellt: [b]%s[/b] -> [u]%s[/u]" % [item_name, item_res_path])
+	print_rich("[color=green][b]✔ [Jalura Item Converter][/b][/color] ItemData created: [b]%s[/b] -> [u]%s[/u]" % [item_name, item_res_path])
 
-	# 4. Optional: PickableItem Welt-Szene erstellen (.tscn)
+	# 4. Optional: Create PickableItem world scene (.tscn)
 	var pickup_scene_path := ""
 	if create_pickup_scene:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(pickup_scene_dir))
@@ -123,13 +123,13 @@ static func create_item_from_model(glb_path: String, config: Dictionary = {}) ->
 		pickup_root.add_child(visual)
 		visual.owner = pickup_root
 
-		# 3D-Modell Instanz unter Visual
+		# 3D model instance under Visual
 		var model_inst := model_scene.instantiate()
 		model_inst.name = base_name
 		visual.add_child(model_inst)
 		model_inst.owner = pickup_root
 
-		# GlowLight für Saft & Kraft beim Aufsammeln
+		# GlowLight for pickup juice & polish
 		var glow := OmniLight3D.new()
 		glow.name = "GlowLight"
 		glow.position = Vector3(0, 0.2, 0)
@@ -137,7 +137,7 @@ static func create_item_from_model(glb_path: String, config: Dictionary = {}) ->
 		glow.omni_range = 2.5
 		glow.omni_attenuation = 1.1
 
-		# Farbe passend zur Kategorie wählen
+		# Choose color matching the category
 		match category_idx:
 			1: # Consumable
 				glow.light_color = Color(1.0, 0.75, 0.35)
@@ -153,13 +153,13 @@ static func create_item_from_model(glb_path: String, config: Dictionary = {}) ->
 		visual.add_child(glow)
 		glow.owner = pickup_root
 
-		# Interactable (Area3D auf Layer 8 für Jaluras Interaktions-System)
+		# Interactable (Area3D on Layer 8 for Jalura's interaction system)
 		var interactable := Area3D.new()
 		interactable.name = "Interactable"
 		interactable.collision_layer = 8
 		interactable.collision_mask = 2
 		interactable.set_script(InteractableScript)
-		interactable.set("prompt_text", "%s aufheben" % item_name)
+		interactable.set("prompt_text", "Pick up %s" % item_name)
 		interactable.set("action_key", "E")
 
 		pickup_root.add_child(interactable)
@@ -174,21 +174,21 @@ static func create_item_from_model(glb_path: String, config: Dictionary = {}) ->
 		interactable.add_child(col_shape)
 		col_shape.owner = pickup_root
 
-		# Szene packen und speichern
+		# Pack and save scene
 		var packed_scene := PackedScene.new()
 		var pack_res := packed_scene.pack(pickup_root)
 		if pack_res == OK:
 			var scene_err := ResourceSaver.save(packed_scene, pickup_scene_path)
 			if scene_err == OK:
-				print_rich("[color=green][b]✔ [Jalura Item Converter][/b][/color] Pickable Szene erstellt: [b]%s[/b] -> [u]%s[/u]" % [pickup_root.name, pickup_scene_path])
+				print_rich("[color=green][b]✔ [Jalura Item Converter][/b][/color] Pickable scene created: [b]%s[/b] -> [u]%s[/u]" % [pickup_root.name, pickup_scene_path])
 			else:
-				push_error("[Jalura Item Converter] Fehler beim Speichern der Szene: %d" % scene_err)
+				push_error("[Jalura Item Converter] Error saving scene: %d" % scene_err)
 		else:
-			push_error("[Jalura Item Converter] Fehler beim Packen der Szene: %d" % pack_res)
+			push_error("[Jalura Item Converter] Error packing scene: %d" % pack_res)
 
 		pickup_root.free()
 
-	# Filesystem Scan anstoßen
+	# Trigger filesystem scan
 	if Engine.is_editor_hint() and ClassDB.class_exists("EditorInterface"):
 		var efs := EditorInterface.get_resource_filesystem()
 		if efs:

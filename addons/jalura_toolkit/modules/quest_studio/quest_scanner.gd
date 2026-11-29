@@ -2,9 +2,9 @@
 class_name JaluraQuestScanner
 extends RefCounted
 
-## Scanner und Daten-Hilfsklasse für das Jalura Quest Studio.
-## Liest alle Quests (.tres) aus res://resources/quests/ aus,
-## scannt verfügbare Items und sammelt bekannte NPCs.
+## Scanner and data helper class for Jalura Quest Studio.
+## Reads all quests (.tres) from res://resources/quests/,
+## scans available items, and collects known NPCs.
 
 const QUESTS_DIR: String = "res://resources/quests"
 const ITEMS_DIR: String = "res://resources/items"
@@ -12,12 +12,12 @@ const QuestDataScript = preload("res://scripts/data/quest_data.gd")
 const ItemDataScript = preload("res://scripts/data/item_data.gd")
 
 
-## Scannt alle Quests im Projekt und gibt ein Array von Quest-Info-Dictionaries zurück
+## Scans all quests in the project and returns an array of quest info dictionaries
 static func scan_all_quests() -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
 	_scan_quests_recursive(QUESTS_DIR, results)
 	
-	# Sortieren: Zuerst nach Kategorie (Hauptquest -> Nebenquest -> Geheimnis), dann nach Priorität / ID
+	# Sort: first by category (Main Quest -> Side Quest -> Discovery), then by priority / ID
 	results.sort_custom(func(a, b):
 		if a["category"] != b["category"]:
 			return a["category"] < b["category"]
@@ -70,7 +70,7 @@ static func _create_quest_info(qd: QuestData, file_path: String) -> Dictionary:
 			cat_name = "Secret / Discovery"
 			cat_icon = "🔍"
 
-	# Belohnungs-Zusammenfassung
+	# Reward summary
 	var reward_parts: Array[String] = []
 	if qd.coin_reward > 0:
 		reward_parts.append("🪙 %d" % qd.coin_reward)
@@ -85,7 +85,7 @@ static func _create_quest_info(qd: QuestData, file_path: String) -> Dictionary:
 	if reward_summary.is_empty():
 		reward_summary = "No Reward"
 
-	# Voraussetzungen Zusammenfassung
+	# Prerequisites summary
 	var prereq_ids: Array[String] = []
 	for pr in qd.prerequisites:
 		var q_req = pr.get("quest_id")
@@ -117,7 +117,7 @@ static func _create_quest_info(qd: QuestData, file_path: String) -> Dictionary:
 	}
 
 
-## Scannt alle verfügbaren Items aus res://resources/items/
+## Scans all available items from res://resources/items/
 static func scan_all_items() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 	if not DirAccess.dir_exists_absolute(ITEMS_DIR) and not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(ITEMS_DIR)):
@@ -137,7 +137,7 @@ static func scan_all_items() -> Array[Dictionary]:
 			var base_name := file_name.get_basename()
 			var it_id := base_name
 			var it_name := base_name.capitalize()
-			var it_cat := "Gegenstand"
+			var it_cat := "Item"
 			var it_icon: Texture2D = null
 
 			var res := ResourceLoader.load(full_path, "", ResourceLoader.CACHE_MODE_REUSE)
@@ -167,7 +167,7 @@ static func scan_all_items() -> Array[Dictionary]:
 	return items
 
 
-## Ermittelt bekannte NPCs aus existierenden Quests und Szenen
+## Finds known NPCs from existing quests and scenes
 static func get_known_npcs() -> Array[String]:
 	var npcs: Dictionary = {
 		"grantelbart": true,

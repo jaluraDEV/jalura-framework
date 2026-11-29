@@ -2,10 +2,10 @@
 class_name JaluraAssetPaletteDock
 extends VBoxContainer
 
-## Leveldesign Asset-Palette & 3D-Stempel-Werkzeug für Jalura.
-## Erlaubt das Auswählen modularer Prefabs (Truhen, Türen, Hebel, Bäume, NPCs)
-## und direktes Platzieren im 3D-Viewport mit Mauszeiger, Grid-Snapping und [R]-Drehung.
-## Unterstützt auch das direkte Rotieren von im Editor ausgewählten Objekten.
+## Level Design Asset Palette & 3D Stamp Tool for Jalura.
+## Allows selecting modular prefabs (chests, doors, levers, trees, NPCs)
+## and placing them directly in the 3D viewport with mouse cursor, grid snapping, and [R] rotation.
+## Also supports directly rotating objects selected in the editor.
 
 signal stamp_mode_changed(active: bool)
 signal asset_selected(prefab_path: String)
@@ -65,7 +65,7 @@ const PREFABS = [
 	}
 ]
 
-# Stempel-Status
+# Stamp status
 var is_stamp_active: bool = false
 var selected_prefab_path: String = ""
 var selected_prefab_name: String = ""
@@ -74,7 +74,7 @@ var snap_distance: float = 0.5   # Meter
 var snap_enabled: bool = true
 var height_offset: float = 0.0
 
-# Weg & Rail Zeichnen
+# Path & Rail Drawing
 var is_path_draw_active: bool = false
 var active_curve_node: Node3D = null
 var path_rail_toolbar: VBoxContainer
@@ -93,7 +93,7 @@ var search_input: LineEdit
 var cards_container: VBoxContainer
 var preview_instance: Node3D = null
 
-# Kontext für im 3D-Editor ausgewählte Nodes
+# Context for nodes selected in the 3D editor
 var selection_box: PanelContainer
 var lbl_selected_info: Label
 var btn_pick_asset: Button
@@ -119,7 +119,7 @@ func _setup_ui() -> void:
 	header.add_child(title)
 	add_child(header)
 
-	# Status-Banner / Stempel-Button
+	# Status Banner / Stamp Button
 	btn_toggle_stamp = Button.new()
 	btn_toggle_stamp.text = "🖌️ Stamp Mode: INACTIVE"
 	btn_toggle_stamp.custom_minimum_size = Vector2(0, 32)
@@ -141,12 +141,12 @@ func _setup_ui() -> void:
 	lbl_status_banner.add_theme_font_size_override("font_size", 11)
 	add_child(lbl_status_banner)
 
-	# Info-Box für aktuell im 3D-Viewport ausgewähltes Objekt
+	# Info box for currently selected object in the 3D viewport
 	_setup_selection_box()
 
 	add_child(HSeparator.new())
 
-	# Optionen: Snapping & Drehung
+	# Options: Snapping & Rotation
 	var settings_box := VBoxContainer.new()
 	settings_box.add_theme_constant_override("separation", 4)
 
@@ -168,10 +168,10 @@ func _setup_ui() -> void:
 	snap_row.add_child(opt_snap_size)
 	settings_box.add_child(snap_row)
 
-	# Drehung (dreht Stempel ODER aktuell gewähltes Objekt!)
+	# Rotation (rotates stamp OR currently selected object!)
 	var rot_row := HBoxContainer.new()
 	var rot_title := Label.new()
-	rot_title.text = "Drehung [R]:"
+	rot_title.text = "Rotation [R]:"
 	rot_row.add_child(rot_title)
 
 	var btn_rot_m45 := Button.new()
@@ -193,7 +193,7 @@ func _setup_ui() -> void:
 	rot_row.add_child(lbl_rotation)
 	settings_box.add_child(rot_row)
 
-	# Höhen-Offset
+	# Height Offset
 	var height_row := HBoxContainer.new()
 	var height_lbl := Label.new()
 	height_lbl.text = "Height Offset:"
@@ -212,14 +212,14 @@ func _setup_ui() -> void:
 	add_child(settings_box)
 	add_child(HSeparator.new())
 
-	# Suche / Filter
+	# Search / Filter
 	search_input = LineEdit.new()
 	search_input.placeholder_text = "🔍 Filter assets..."
 	search_input.clear_button_enabled = true
 	search_input.text_changed.connect(_on_search_changed)
 	add_child(search_input)
 
-	# Asset-Liste (ScrollContainer)
+	# Asset list (ScrollContainer)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -251,7 +251,7 @@ func _setup_selection_box() -> void:
 	btn_pick_asset.pressed.connect(_on_pick_selected_as_stamp)
 	box_vbox.add_child(btn_pick_asset)
 
-	# Toolbar für Wege (TrailPath3D) & Rails (Rail3D)
+	# Toolbar for Paths (TrailPath3D) & Rails (Rail3D)
 	path_rail_toolbar = VBoxContainer.new()
 	path_rail_toolbar.add_theme_constant_override("separation", 5)
 	path_rail_toolbar.visible = false
@@ -260,7 +260,7 @@ func _setup_selection_box() -> void:
 	path_rail_toolbar.add_child(sep)
 
 	var pr_header := Label.new()
-	pr_header.text = "🛣️ Weg- & Rail-Editor"
+	pr_header.text = "🛣️ Path & Rail Editor"
 	pr_header.modulate = Color(0.4, 0.9, 1.0)
 	pr_header.add_theme_font_size_override("font_size", 12)
 	path_rail_toolbar.add_child(pr_header)
@@ -272,7 +272,7 @@ func _setup_selection_box() -> void:
 	path_rail_toolbar.add_child(lbl_curve_info)
 
 	btn_toggle_curve_draw = Button.new()
-	btn_toggle_curve_draw.text = "✏️ 3D-Klick-Zeichnen STARTEN"
+	btn_toggle_curve_draw.text = "✏️ START 3D Click-to-Draw"
 	btn_toggle_curve_draw.custom_minimum_size = Vector2(0, 32)
 	btn_toggle_curve_draw.pressed.connect(toggle_path_draw_mode)
 	path_rail_toolbar.add_child(btn_toggle_curve_draw)
@@ -291,28 +291,28 @@ func _setup_selection_box() -> void:
 
 	var btn_rem := Button.new()
 	btn_rem.text = "🗑️ Delete"
-	btn_rem.tooltip_text = "Letzten Punkt entfernen"
+	btn_rem.tooltip_text = "Remove last point"
 	btn_rem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_rem.pressed.connect(func(): _curve_action("toolkit_remove_last"))
 	actions_grid.add_child(btn_rem)
 
 	var btn_smo := Button.new()
 	btn_smo.text = "✨ Smooth"
-	btn_smo.tooltip_text = "Harmonische Kurventangenten berechnen"
+	btn_smo.tooltip_text = "Compute smooth curve tangents"
 	btn_smo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_smo.pressed.connect(func(): _curve_action("toolkit_auto_smooth"))
 	actions_grid.add_child(btn_smo)
 
 	var btn_snp := Button.new()
-	btn_snp.text = "📌 Snappen"
-	btn_snp.tooltip_text = "Alle Punkte per Raycast an den Boden heften"
+	btn_snp.text = "📌 Snap"
+	btn_snp.tooltip_text = "Snap all points to the ground via raycast"
 	btn_snp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_snp.pressed.connect(func(): _curve_action("toolkit_snap_to_ground"))
 	actions_grid.add_child(btn_snp)
 
 	var btn_rev := Button.new()
-	btn_rev.text = "🔄 Drehen"
-	btn_rev.tooltip_text = "Weg- / Fahrtrichtung umkehren"
+	btn_rev.text = "🔄 Reverse"
+	btn_rev.tooltip_text = "Reverse path / travel direction"
 	btn_rev.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_rev.pressed.connect(func(): _curve_action("toolkit_reverse"))
 	actions_grid.add_child(btn_rev)
@@ -337,7 +337,7 @@ func _get_all_categories() -> Array:
 	for cat in PREFABS:
 		list.append(cat)
 
-	# Dynamische Items aus res://scenes/items/ scannen
+	# Scan dynamic items from res://scenes/items/
 	var equipment_items: Array = []
 	var dynamic_items: Array = []
 	var dir := DirAccess.open("res://scenes/items")
@@ -411,18 +411,18 @@ func _build_asset_cards(query: String) -> void:
 		if matching_items.is_empty():
 			continue
 
-		# Kategorie-Überschrift
+		# Category heading
 		var cat_lbl := Label.new()
 		cat_lbl.text = cat_name
 		cat_lbl.modulate = Color(0.4, 0.75, 1.0)
 		cat_lbl.add_theme_font_size_override("font_size", 12)
 		cards_container.add_child(cat_lbl)
 
-		# Buttons für jedes Item
+		# Buttons for each item
 		for item in matching_items:
 			var btn := Button.new()
 			btn.text = "%s %s" % [item["icon"], item["name"]]
-			btn.tooltip_text = "%s\nPfad: %s" % [item["desc"], item["path"]]
+			btn.tooltip_text = "%s\nPath: %s" % [item["desc"], item["path"]]
 			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn.custom_minimum_size = Vector2(0, 30)
 
@@ -444,7 +444,7 @@ func _on_search_changed(query: String) -> void:
 	_build_asset_cards(query)
 
 
-## Wählt ein Asset aus und schaltet den Stempel-Modus direkt scharf
+## Selects an asset and arms stamp mode directly
 func select_asset(prefab_path: String, prefab_name: String) -> void:
 	selected_prefab_path = prefab_path
 	selected_prefab_name = prefab_name
@@ -474,16 +474,16 @@ func set_stamp_active(active: bool) -> void:
 	stamp_mode_changed.emit(is_stamp_active)
 
 
-## Dreht den Stempel ODER das aktuell im 3D-Editor ausgewählte Objekt
+## Rotates the stamp OR the currently selected object in the 3D editor
 func rotate_stamp(delta_deg: float) -> void:
 	current_rotation = fposmod(current_rotation + delta_deg, 360.0)
 	lbl_rotation.text = "%d°" % int(current_rotation)
 
-	# 1. Preview Ghost drehen
+	# 1. Rotate preview ghost
 	if preview_instance and is_instance_valid(preview_instance):
 		preview_instance.rotation_degrees.y = current_rotation
 
-	# 2. Wenn ein Objekt in der 3D-Szene markiert ist, dieses ebenfalls drehen!
+	# 2. If an object is selected in the 3D scene, rotate it as well!
 	var ur: EditorUndoRedoManager = null
 	if plugin:
 		ur = plugin.get_undo_redo()
@@ -502,7 +502,7 @@ func rotate_stamp(delta_deg: float) -> void:
 				var old_deg := n.rotation_degrees.y
 				var new_deg := fposmod(old_deg + delta_deg, 360.0)
 				if ur:
-					ur.create_action("Jalura Palette: " + n.name + " drehen")
+					ur.create_action("Jalura Palette: Rotate " + n.name)
 					ur.add_do_property(n, "rotation_degrees:y", new_deg)
 					ur.add_undo_property(n, "rotation_degrees:y", old_deg)
 					ur.commit_action()
@@ -526,7 +526,7 @@ func _update_stamp_ui() -> void:
 		lbl_status_banner.modulate = Color(0.7, 0.75, 0.8)
 
 
-## Wird aufgerufen, wenn der Benutzer im 3D-Editor ein anderes Node auswählt
+## Called when the user selects a different node in the 3D editor
 func on_editor_selection_changed(nodes: Array[Node]) -> void:
 	current_selected_node = null
 	for node in nodes:
@@ -540,7 +540,7 @@ func on_editor_selection_changed(nodes: Array[Node]) -> void:
 		lbl_rotation.text = "%d°" % int(current_selected_node.rotation_degrees.y)
 		btn_pick_asset.visible = true
 
-		# Prüfen, ob es ein Weg (TrailPath3D) oder eine Schiene (Rail3D) ist
+		# Check if it is a path (TrailPath3D) or a rail (Rail3D)
 		if current_selected_node is Path3D and (current_selected_node.has_method("toolkit_make_curve_unique") or current_selected_node.has_method("_toolkit_make_curve_unique")):
 			active_curve_node = current_selected_node
 			_update_path_rail_info()
@@ -619,7 +619,7 @@ func _on_pick_selected_as_stamp() -> void:
 	if not current_selected_node:
 		return
 
-	# Prüfen, ob die Szene einem unserer Prefabs entspricht
+	# Check if the scene matches one of our prefabs
 	var scene_path := current_selected_node.scene_file_path
 	var found_name := current_selected_node.name
 
@@ -655,7 +655,7 @@ func _update_preview_ghost() -> void:
 	preview_instance.rotation_degrees.y = current_rotation
 	preview_instance.visible = false # Erst sichtbar machen, wenn Maus im 3D-Viewport ist!
 
-	# Vorschau transparent machen und Kollisionen VOLLSTÄNDIG abklemmen
+	# Make preview transparent and COMPLETELY disable collisions
 	_strip_ghost_physics_and_style(preview_instance)
 
 	var edited_root := _get_edited_root()
@@ -709,7 +709,7 @@ func _get_all_collision_rids(node: Node, rids: Array[RID]) -> void:
 # ==========================================
 
 func handle_3d_gui_input(camera: Camera3D, event: InputEvent, undo_redo: EditorUndoRedoManager) -> int:
-	# 1. Klick-Zeichenmodus für Wege & Rails
+	# 1. Click-to-draw mode for paths & rails
 	if is_path_draw_active and active_curve_node and is_instance_valid(active_curve_node):
 		if event is InputEventKey and event.pressed:
 			var key_event := event as InputEventKey
@@ -720,11 +720,11 @@ func handle_3d_gui_input(camera: Camera3D, event: InputEvent, undo_redo: EditorU
 		if event is InputEventMouseButton and event.pressed:
 			var mouse_btn := event as InputEventMouseButton
 			if mouse_btn.button_index == MOUSE_BUTTON_RIGHT:
-				# Rechtsklick = Zeichnen beenden
+				# Right-click = Finish drawing
 				set_path_draw_active(false)
 				return 1 # AFTER_GUI_INPUT_STOP
 			elif mouse_btn.button_index == MOUSE_BUTTON_LEFT:
-				# Linksklick = Neuen Punkt an Mausklick-Position anfügen!
+				# Left-click = Append new point at mouse click position!
 				var hit_pos := _raycast_ground(camera, mouse_btn.position)
 				if hit_pos != Vector3.INF:
 					preload("res://addons/jalura_toolkit/modules/path_rail_tool/path_curve_actions.gd").perform(
@@ -740,7 +740,7 @@ func handle_3d_gui_input(camera: Camera3D, event: InputEvent, undo_redo: EditorU
 	if not is_stamp_active or selected_prefab_path.is_empty():
 		return 0 # AFTER_GUI_INPUT_PASS
 
-	# Taste [R] zum Drehen oder [Escape] zum Abbrechen
+	# Key [R] to rotate or [Escape] to cancel
 	if event is InputEventKey and event.pressed:
 		var key_event := event as InputEventKey
 		if key_event.keycode == KEY_R:
@@ -750,7 +750,7 @@ func handle_3d_gui_input(camera: Camera3D, event: InputEvent, undo_redo: EditorU
 			set_stamp_active(false)
 			return 1 # AFTER_GUI_INPUT_STOP
 
-	# Mausbewegung: Position aktualisieren
+	# Mouse motion: update position
 	if event is InputEventMouseMotion:
 		var mouse_event := event as InputEventMouseMotion
 		var hit_pos := _raycast_ground(camera, mouse_event.position)
@@ -758,16 +758,16 @@ func handle_3d_gui_input(camera: Camera3D, event: InputEvent, undo_redo: EditorU
 			_update_ghost_position(hit_pos)
 		return 0 # AFTER_GUI_INPUT_PASS
 
-	# Mausklick: Platzieren oder Abbrechen
+	# Mouse click: place or cancel
 	if event is InputEventMouseButton and event.pressed:
 		var mouse_btn := event as InputEventMouseButton
 		if mouse_btn.button_index == MOUSE_BUTTON_RIGHT:
-			# Rechtsklick = Stempel-Modus beenden
+			# Right-click = Exit stamp mode
 			set_stamp_active(false)
 			return 1 # AFTER_GUI_INPUT_STOP
 
 		elif mouse_btn.button_index == MOUSE_BUTTON_LEFT:
-			# Linksklick = Platzieren!
+			# Left-click = Place!
 			var hit_pos := _raycast_ground(camera, mouse_btn.position)
 			if hit_pos != Vector3.INF:
 				_stamp_object_at(hit_pos, undo_redo)
@@ -780,11 +780,11 @@ func _raycast_ground(camera: Camera3D, mouse_pos: Vector2) -> Vector3:
 	var from := camera.project_ray_origin(mouse_pos)
 	var dir := camera.project_ray_normal(mouse_pos)
 
-	# 1. Physics Raycast gegen den Boden/Collider in der Welt (z.B. Pier)
+	# 1. Physics raycast against ground/colliders in the world (e.g. Pier)
 	var space_state := camera.get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(from, from + dir * 1000.0)
 
-	# Ghost-Collider ausschließen
+	# Exclude ghost colliders
 	var exclude_rids: Array[RID] = []
 	if preview_instance and is_instance_valid(preview_instance):
 		_get_all_collision_rids(preview_instance, exclude_rids)
@@ -796,7 +796,7 @@ func _raycast_ground(camera: Camera3D, mouse_pos: Vector2) -> Vector3:
 	if not result.is_empty() and result.has("position"):
 		raw_pos = result["position"]
 	else:
-		# Fallback: Schnittpunkt mit Bodenebene Y = 0
+		# Fallback: intersection with ground plane Y = 0
 		var plane := Plane(Vector3.UP, 0.0)
 		var intersect = plane.intersects_ray(from, dir)
 		if intersect != null:
@@ -805,7 +805,7 @@ func _raycast_ground(camera: Camera3D, mouse_pos: Vector2) -> Vector3:
 	if raw_pos == Vector3.INF:
 		return Vector3.INF
 
-	# Grid Snapping anwenden
+	# Apply grid snapping
 	var final_pos := raw_pos
 	if snap_enabled and snap_distance > 0.0:
 		final_pos.x = roundf(raw_pos.x / snap_distance) * snap_distance
@@ -838,7 +838,7 @@ func _stamp_object_at(pos: Vector3, undo_redo: EditorUndoRedoManager) -> void:
 	if not instance:
 		return
 
-	# Sauberer Name: z.B. ObjChest_01
+	# Clean name: e.g. ObjChest_01
 	var clean_base: String = selected_prefab_name.get_slice(" ", 0).capitalize().replace(" ", "")
 	if clean_base.is_empty():
 		clean_base = "WorldObject"
@@ -847,19 +847,19 @@ func _stamp_object_at(pos: Vector3, undo_redo: EditorUndoRedoManager) -> void:
 	instance.position = pos
 	instance.rotation_degrees.y = current_rotation
 
-	# Automatische Kurven-Isolation für Wege & Rails (verhindert geteilte SubResource-Kurven)
+	# Automatic curve isolation for paths & rails (prevents shared SubResource curves)
 	if instance is Path3D and (instance as Path3D).curve:
 		(instance as Path3D).curve = (instance as Path3D).curve.duplicate(true)
 
-	# Ziel-Container suchen (z.B. WorldObjects oder direkt unter Root)
+	# Find target container (e.g. WorldObjects or directly under root)
 	var target_parent: Node = edited_root
 	var objects_folder := edited_root.find_child("WorldObjects", false, false)
 	if objects_folder:
 		target_parent = objects_folder
 
-	# Undo / Redo Aktion registrieren
+	# Register Undo / Redo action
 	if undo_redo:
-		undo_redo.create_action("Jalura Palette: " + selected_prefab_name + " platzieren")
+		undo_redo.create_action("Jalura Palette: Place " + selected_prefab_name)
 		undo_redo.add_do_method(target_parent, "add_child", instance)
 		undo_redo.add_do_property(instance, "owner", edited_root)
 		undo_redo.add_do_reference(instance)
@@ -869,7 +869,7 @@ func _stamp_object_at(pos: Vector3, undo_redo: EditorUndoRedoManager) -> void:
 		target_parent.add_child(instance)
 		instance.owner = edited_root
 
-	print_rich("[color=green][b]✔ [Jalura Palette][/b][/color] Platziert: [b]%s[/b] an Position %s (Drehung: %d°)" % [instance.name, str(pos), int(current_rotation)])
+	print_rich("[color=green][b]✔ [Jalura Palette][/b][/color] Placed: [b]%s[/b] at position %s (Rotation: %d°)" % [instance.name, str(pos), int(current_rotation)])
 
-	# Preview an aktueller Position auffrischen
+	# Refresh preview at current position
 	_update_preview_ghost()

@@ -4,10 +4,10 @@ extends InteractiveObject
 
 const BouncePadBehavior = preload("res://scripts/interaction/behaviors/bounce_pad_behavior.gd")
 
-## Vorlage für Sprung-Plattformen & Trampoline (ObjBouncePad).
-## Exponiert alle wichtigen Einstellungen für Sprungkraft, Super-Bounce, Rebound-Animation
-## und Zielansteuerung direkt auf dem Wurzel-Node im Inspector, sodass Leveldesigner
-## und Entwickler jede Plattform individuell im Editor konfigurieren können.
+## Template for bounce pads & trampolines (ObjBouncePad).
+## Exposes all key settings for jump force, super-bounce, rebound animation,
+## and target control directly on the root node in the Inspector, so level designers
+## and developers can configure each pad individually in the editor.
 
 @export_group("Jump Settings")
 @export_range(5.0, 50.0, 0.5) var bounce_velocity: float = 16.0:
@@ -95,7 +95,7 @@ const BouncePadBehavior = preload("res://scripts/interaction/behaviors/bounce_pa
 		_sync_bounce_properties()
 
 func _setup_interactable() -> void:
-	# Sprung-Plattformen werden rein physisch betreten, kein [E]-Interaktionsprompt nötig.
+	# Bounce pads are triggered purely physically; no [E] interaction prompt needed.
 	var existing := find_child("Interactable", true, false)
 	if existing:
 		existing.queue_free()

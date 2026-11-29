@@ -2,7 +2,7 @@
 class_name WorldMapEntry
 extends Resource
 
-## Repräsentiert einen Eintrag in der zentralen Weltkarten-Registry.
+## Represents an entry in the central world map registry.
 
 @export var scene_id: StringName = &""
 @export var display_name: String = ""

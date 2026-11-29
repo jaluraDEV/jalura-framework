@@ -2,9 +2,9 @@
 class_name WorldMapScanner
 extends RefCounted
 
-## Scanner für Jalura-Szenen (.tscn):
-## Liest Szenendateien schnell als Text, um alle SpawnPoints (Eingänge)
-## und TransitionBehaviors / obj_exit (Ausgänge) ohne Instanziierung zu ermitteln.
+## Scanner for Jalura scenes (.tscn):
+## Quickly reads scene files as text to find all SpawnPoints (entrances)
+## and TransitionBehaviors / obj_exit (exits) without instantiation.
 
 static func scan_scene_file(file_path: String, world_map: WorldMap = null) -> Dictionary:
 	var result := {
@@ -27,15 +27,15 @@ static func scan_scene_file(file_path: String, world_map: WorldMap = null) -> Di
 	for line in lines:
 		var trimmed := line.strip_edges()
 		if trimmed.begins_with("[node "):
-			# Vorherigen Knoten auswerten
+			# Evaluate previous node
 			_evaluate_node(current_node_name, current_node_type, current_props, result, world_map)
 			current_props.clear()
 
-			# Neuen Knoten parsen: [node name="Spawn_Default" type="Marker3D" ...
+			# Parse new node: [node name="Spawn_Default" type="Marker3D" ...
 			current_node_name = _extract_attribute(trimmed, "name")
 			current_node_type = _extract_attribute(trimmed, "type")
 		elif trimmed.begins_with("["):
-			# Anderer Block ([ext_resource, [sub_resource etc.)
+			# Other block ([ext_resource, [sub_resource, etc.)
 			_evaluate_node(current_node_name, current_node_type, current_props, result, world_map)
 			current_node_name = ""
 			current_node_type = ""
@@ -47,7 +47,7 @@ static func scan_scene_file(file_path: String, world_map: WorldMap = null) -> Di
 				var val := parts[1].strip_edges()
 				current_props[key] = val
 
-	# Letzten Knoten auswerten
+	# Evaluate last node
 	_evaluate_node(current_node_name, current_node_type, current_props, result, world_map)
 
 	return result
@@ -57,7 +57,7 @@ static func _evaluate_node(node_name: String, node_type: String, props: Dictiona
 	if node_name.is_empty():
 		return
 
-	# 1. SpawnPoint prüfen
+	# 1. Check SpawnPoint
 	if props.has("spawn_id") or node_name.to_lower().begins_with("spawn"):
 		var raw_spawn_id: String = props.get("spawn_id", "")
 		var clean_spawn_id := _clean_string(raw_spawn_id)
@@ -74,7 +74,7 @@ static func _evaluate_node(node_name: String, node_type: String, props: Dictiona
 			})
 			return
 
-	# 2. Exit / TransitionBehavior prüfen
+	# 2. Check Exit / TransitionBehavior
 	var has_target_scene: bool = props.has("target_scene_id") or props.has("target_scene_path")
 	var is_exit_node: bool = node_name.to_lower().contains("exit") or props.get("is_exit_door", "false") == "true"
 
@@ -85,7 +85,7 @@ static func _evaluate_node(node_name: String, node_type: String, props: Dictiona
 		if target_spawn_id.is_empty():
 			target_spawn_id = _clean_string(props.get("spawn_point_id", ""))
 
-		# Falls nur target_scene_path angegeben ist, über world_map zur ID auflösen
+		# If only target_scene_path is specified, resolve to ID via world_map
 		if target_scene_id.is_empty() and not target_scene_path.is_empty() and world_map:
 			target_scene_id = str(world_map.find_scene_id_by_path(target_scene_path))
 		if target_scene_id.is_empty() and not target_scene_path.is_empty():

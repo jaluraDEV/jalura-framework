@@ -1,13 +1,13 @@
 extends Node
 
-## Globaler Story- und State-Flag Manager für Barnaby.
-## Speichert binäre Spielzustände (z. B. "read_sign_a", "opened_gate_harbor", "talked_to_grantelbart")
-## und synchronisiert sich mit dem SaveManager.
+## Global story and state flag manager for Barnaby.
+## Stores binary game states (e.g. "read_sign_a", "opened_gate_harbor", "talked_to_grantelbart")
+## and synchronizes with SaveManager.
 
 signal flag_changed(flag_id: String, value: bool)
 
 var _flags: Dictionary = {}         # flag_id: String -> bool
-var _defined_flags: Dictionary = {} # flag_id: String -> bool (registrierte / im Spiel vorkommende Flags)
+var _defined_flags: Dictionary = {} # flag_id: String -> bool (registered / in-game flags)
 
 func register_defined_flag(flag_id: String) -> void:
 	if flag_id.is_empty():

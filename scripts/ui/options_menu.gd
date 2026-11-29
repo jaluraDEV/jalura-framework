@@ -177,7 +177,7 @@ func _update_fps_slider_label() -> void:
 		if sm.fps_limit_enabled:
 			fps_val_label.text = "%d FPS" % sm.max_fps
 		else:
-			fps_val_label.text = "Aus"
+			fps_val_label.text = "Off"
 
 func _connect_signals() -> void:
 	if master_slider:

@@ -1,9 +1,9 @@
 extends Node
 
 ## Robust Quest Manager for Jalura.
-## Vollständig modular, datengetrieben und signal-basiert.
-## Lädt alle Quests automatisch aus res://resources/quests/ (inkl. Unterordnern).
-## Unterstützt Item-, Orts-, Interaktions-, Gesprächs- und Custom-Event-Ziele.
+## Fully modular, data-driven, and signal-based.
+## Automatically loads all quests from res://resources/quests/ (including subfolders).
+## Supports item, location, interaction, talk, and custom-event objectives.
 
 signal quest_started(quest: QuestData)
 signal quest_ready_to_turn_in(quest: QuestData)
@@ -24,7 +24,7 @@ func _ready() -> void:
 	_connect_inventory_signals()
 	check_auto_start_quests()
 
-## Lädt alle Quests rekursiv aus dem Ordner
+## Loads all quests recursively from the folder
 func load_all_quests() -> void:
 	_load_quests_from_folder(QUESTS_DIR)
 
@@ -34,7 +34,7 @@ func reload_quests() -> void:
 	load_all_quests()
 	check_auto_start_quests()
 
-## Löst flexible Quest-IDs auf (z. B. "q_apple_for_grantelbart" -> "apple_for_grantelbart" oder umgekehrt)
+## Resolves flexible quest IDs (e.g. "q_apple_for_grantelbart" -> "apple_for_grantelbart" or vice versa)
 func resolve_quest_id(quest_id: String) -> String:
 	if quest_id.is_empty():
 		return ""
@@ -79,7 +79,7 @@ func _load_quests_from_folder(dir_path: String) -> void:
 			var res = load(full_path)
 			if res is QuestData:
 				var file_base := file_name.get_basename()
-				# Wenn im Resource-File keine ID eingetragen ist: Dateinamen nutzen!
+				# If no ID is set in the resource file: use the filename!
 				if res.id.is_empty():
 					res.id = file_base
 				register_quest(res)
@@ -90,12 +90,12 @@ func register_quest(quest: QuestData) -> void:
 	if quest and not quest.id.is_empty():
 		var instance: QuestData = quest.duplicate(true)
 		
-		# Abwärtskompatibilität: Falls eine alte Quest keine Objectives hat, aber target_item_id besitzt:
+		# Backward compatibility: if a legacy quest has no objectives but has target_item_id:
 		if instance.objectives.is_empty() and not instance.target_item_id.is_empty():
 			var obj := ItemObjective.new()
 			obj.item_id = instance.target_item_id
 			obj.target_amount = maxi(instance.target_item_count, 1)
-			obj.description = "Sammle %s" % instance.target_item_id
+			obj.description = "Collect %s" % instance.target_item_id
 			instance.objectives.append(obj)
 			
 		_quest_registry[instance.id] = instance
@@ -116,7 +116,7 @@ func _on_inventory_item_added(item_id: String, count: int, _total: int) -> void:
 # EVENT HANDLERS
 # ==========================================
 
-## Wird aufgerufen, wenn Barnaby ein Item aufsammelt
+## Called when Barnaby picks up an item
 func notify_item_collected(item_id: String, count: int = 1) -> void:
 	for quest in _get_active_quests():
 		for obj in quest.get_active_objectives():
@@ -128,7 +128,7 @@ func notify_item_collected(item_id: String, count: int = 1) -> void:
 					quest_objective_completed.emit(quest, obj)
 				_check_quest_completion_readiness(quest)
 
-## Wird aufgerufen, wenn Barnaby einen Ort/Trigger betritt
+## Called when Barnaby enters a location/trigger
 func notify_location_reached(location_id: String) -> void:
 	for quest in _get_active_quests():
 		for obj in quest.get_active_objectives():
@@ -140,7 +140,7 @@ func notify_location_reached(location_id: String) -> void:
 					quest_objective_completed.emit(quest, obj)
 				_check_quest_completion_readiness(quest)
 
-## Wird aufgerufen, wenn Barnaby mit einem Objekt interagiert (z. B. Baum, Hebel)
+## Called when Barnaby interacts with an object (e.g. tree, lever)
 func notify_interaction(interactable_id: String) -> void:
 	if interactable_id.is_empty():
 		return
@@ -154,7 +154,7 @@ func notify_interaction(interactable_id: String) -> void:
 					quest_objective_completed.emit(quest, obj)
 				_check_quest_completion_readiness(quest)
 
-## Wird aufgerufen, wenn Barnaby mit einem NPC spricht
+## Called when Barnaby talks to an NPC
 func notify_npc_talked(npc_id: String) -> void:
 	if npc_id.is_empty():
 		return
@@ -168,7 +168,7 @@ func notify_npc_talked(npc_id: String) -> void:
 					quest_objective_completed.emit(quest, obj)
 				_check_quest_completion_readiness(quest)
 
-## Wird aufgerufen bei beliebigen individuellen Spielereignissen
+## Called for any custom game events
 func notify_event(event_name: String, _data: Variant = null) -> void:
 	if event_name.is_empty():
 		return
@@ -188,7 +188,7 @@ func _check_quest_completion_readiness(quest: QuestData) -> void:
 		quest_ready_to_turn_in.emit(quest)
 
 # ==========================================
-# QUEST LEBENSZYKLUS
+# QUEST LIFECYCLE
 # ==========================================
 
 func start_quest(quest_id: String) -> bool:
@@ -204,7 +204,7 @@ func start_quest(quest_id: String) -> bool:
 		
 	_quest_states[resolved_id] = QuestData.QuestState.ACTIVE
 	
-	# Prüfen, ob Items bereits im Inventar liegen
+	# Check if items are already in inventory
 	_check_inventory_for_quest(q)
 	
 	quest_started.emit(q)
@@ -232,7 +232,7 @@ func complete_quest(quest_id: String, force: bool = false) -> bool:
 	if not force and state != QuestData.QuestState.ACTIVE and state != QuestData.QuestState.READY_TO_TURN_IN:
 		return false
 		
-	# Falls noch als ACTIVE markiert, prüfen ob Objectives fertig sind
+	# If still marked as ACTIVE, check whether objectives are finished
 	if not force and not q.are_all_objectives_completed():
 		_check_inventory_for_quest(q)
 		if not q.are_all_objectives_completed():
@@ -247,7 +247,7 @@ func complete_quest(quest_id: String, force: bool = false) -> bool:
 	quest_completed.emit(q, q.energy_reward)
 	_start_celebration(q)
 	
-	# Prüfen, ob neue Quests durch den Abschluss freigeschaltet wurden (Auto-Start)
+	# Check if new quests were unlocked by completing this one (auto-start)
 	check_auto_start_quests()
 	return true
 
@@ -267,7 +267,7 @@ func _grant_rewards(q: QuestData) -> void:
 				_notify_reward_inventory_full(q.reward_item_id, count)
 			else:
 				inv.add_item(q.reward_item_id, count)
-		# Zusätzliche Dictionary-Belohnungen
+		# Additional dictionary rewards
 		for r_item in q.reward_items.keys():
 			var r_count: int = int(q.reward_items[r_item])
 			if inv.has_method("can_add_item") and not inv.can_add_item(str(r_item), r_count):
@@ -300,7 +300,7 @@ func check_auto_start_quests() -> void:
 			start_quest(id)
 
 # ==========================================
-# GETTER & STATUS-ABFRAGEN
+# GETTERS & STATUS QUERIES
 # ==========================================
 
 func get_quest(quest_id: String) -> QuestData:
@@ -341,7 +341,7 @@ func get_all_quests() -> Array[QuestData]:
 	return all_q
 
 # ==========================================
-# VORAUSSETZUNGEN & NPC-DIALOGE
+# PREREQUISITES & NPC DIALOGUES
 # ==========================================
 
 func are_prerequisites_met(quest: QuestData) -> bool:
@@ -360,22 +360,22 @@ func is_quest_available(quest_id: String) -> bool:
 func get_npc_dialogue(npc_id: String) -> Dictionary:
 	var quests := _get_quests_of_npc(npc_id)
 
-	# 1. Quest abgeben
+	# 1. Turn in quest
 	for q in quests:
 		if _get_turn_in_npc(q) == npc_id and is_quest_ready_to_turn_in(q.id):
 			return {"lines": q.turn_in_dialogue, "on_finished": complete_quest.bind(q.id)}
 
-	# 2. Laufende Quest -> Erinnerung
+	# 2. Active quest -> reminder
 	for q in quests:
 		if q.giver_npc_id == npc_id and is_quest_active(q.id):
 			return {"lines": q.reminder_dialogue}
 
-	# 3. Neue, freigeschaltete Quest anbieten
+	# 3. Offer new, unlocked quest
 	for q in quests:
 		if q.giver_npc_id == npc_id and is_quest_available(q.id):
 			return {"lines": q.offer_dialogue, "on_finished": start_quest.bind(q.id)}
 
-	# 4. Zuletzt abgeschlossene Quest dieses NPCs -> Danke-Dialog
+	# 4. Most recently completed quest from this NPC -> thank-you dialogue
 	for i in range(quests.size() - 1, -1, -1):
 		var q: QuestData = quests[i]
 		if q.giver_npc_id == npc_id and is_quest_completed(q.id) and not q.after_dialogue.is_empty():
@@ -413,7 +413,7 @@ func _consume_quest_items(quest: QuestData) -> void:
 	for obj in quest.objectives:
 		if obj is ItemObjective and obj.consume_on_turn_in:
 			inv.remove_item(obj.item_id, obj.target_amount)
-	# Legacy-Support: Einzelnes target_item_id
+	# Legacy support: single target_item_id
 	if not quest.target_item_id.is_empty() and quest.consume_items_on_turn_in:
 		if inv.has_item(quest.target_item_id, quest.target_item_count):
 			inv.remove_item(quest.target_item_id, quest.target_item_count)

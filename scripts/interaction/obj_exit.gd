@@ -2,9 +2,9 @@
 class_name ObjExit
 extends InteractiveObject
 
-## Vorlage für Szenenausgänge (Türen, Tore, Übergangszonen, Wege).
-## Exponiert Zielszene, Zielspawn, Modus, Prompts, Schlösser und Bedingungen
-## direkt am Wurzel-Node im Inspector (Wurzel-Inspector-Prinzip).
+## Template for scene exits (doors, gates, transition zones, paths).
+## Exposes target scene, target spawn, mode, prompts, locks, and conditions
+## directly on the root node in the Inspector (root-inspector principle).
 
 @export_group("Scene Transition Target")
 @export var transition_mode: TransitionBehavior.TransitionMode = TransitionBehavior.TransitionMode.INTERACT:
@@ -51,7 +51,7 @@ extends InteractiveObject
 		lock_conditions = val.duplicate(true)
 		_sync_exit_properties()
 
-@export var locked_message: String = "Hier geht es gerade nicht weiter.":
+@export var locked_message: String = "You cannot go this way right now.":
 	set(val):
 		locked_message = val
 		_sync_exit_properties()
@@ -113,7 +113,7 @@ func _sync_zone_size() -> void:
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if target_scene_id.is_empty():
-		warnings.append("Dieser Ausgang hat keine 'target_scene_id'. Er weiß nicht, wohin der Übergang führen soll.")
+		warnings.append("This exit has no 'target_scene_id'. It does not know where the transition should lead.")
 	if not key_item_id.is_empty() and not is_locked:
-		warnings.append("Schlüssel '%s' zugewiesen, aber 'is_locked' ist deaktiviert." % key_item_id)
+		warnings.append("Key '%s' assigned, but 'is_locked' is disabled." % key_item_id)
 	return warnings

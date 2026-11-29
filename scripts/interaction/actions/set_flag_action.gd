@@ -1,7 +1,7 @@
 class_name SetFlagAction
 extends ReactionAction
 
-## Aktion: Setzt oder löscht ein Story-Flag in GameFlags.
+## Action: Sets or clears a story flag in GameFlags.
 
 @export var flag_id: String = ""
 @export var value: bool = true

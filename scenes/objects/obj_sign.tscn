@@ -23,7 +23,7 @@ object_id = ""
 collision_mode = 1
 title = "Harbor Signpost"
 lines = Array[String](["Welcome to the Harbor", "Explore the framework features!", "Have fun testing!"])
-prompt_text = "Lesen"
+prompt_text = "Read"
 
 [node name="SignPost" type="MeshInstance3D" parent="." unique_id=1630753228]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
@@ -37,4 +37,4 @@ mesh = SubResource("BoxMesh_board")
 script = ExtResource("2_readable")
 title = "Harbor Signpost"
 lines = Array[String](["Welcome to the Harbor", "Explore the framework features!", "Have fun testing!"])
-prompt_text = "Lesen"
+prompt_text = "Read"

@@ -3,15 +3,15 @@ class_name DoorTrigger3D
 extends Interactable
 
 ## DoorTrigger3D
-## Flexibler Szenenwechsel-Trigger für Türen, Luken und Abfang-Zonen.
-## Kann entweder als Laufzone (WALK_THROUGH - fängt den Spieler beim Reintreten ab)
-## oder als Interaktionstaste (INTERACT_KEY - Taste [E]) oder beides (BOTH) genutzt werden.
-## Im 3D-Editor wird eine transparente, anpassbare Box gerendert, damit man die Fangzone visuell exakt platzieren kann!
+## Flexible scene transition trigger for doors, hatches, and catch zones.
+## Can be used either as a walk-through zone (WALK_THROUGH - catches the player on entry),
+## as an interaction key (INTERACT_KEY - [E] key), or both (BOTH).
+## Renders a transparent, customizable box in the 3D editor so you can place the catch zone accurately!
 
 enum TriggerMode {
-	WALK_THROUGH = 0, ## Spieler wird automatisch beim Betreten der Box abgefangen
-	INTERACT_KEY = 1, ## Spieler drückt [E] zum Betreten
-	BOTH = 2          ## Funktioniert sowohl mit Taste als auch beim Hineinlaufen
+	WALK_THROUGH = 0, ## Player is automatically caught when entering the box
+	INTERACT_KEY = 1, ## Player presses [E] to enter
+	BOTH = 2          ## Works both with key press and by walking in
 }
 
 @export_group("Trigger Mode & Behavior")
@@ -29,20 +29,20 @@ enum TriggerMode {
 @export var return_spawn_yaw: float = 0.0
 
 @export_group("Trigger Zone (Editor Box)")
-## Größe der Abfang-Box (Breite X, Höhe Y, Tiefe Z) im 3D-Raum
+## Size of the catch box (Width X, Height Y, Depth Z) in 3D space
 @export var zone_size: Vector3 = Vector3(2.0, 2.5, 2.0):
 	set(v):
 		zone_size = Vector3(maxf(0.2, v.x), maxf(0.2, v.y), maxf(0.2, v.z))
 		_update_zone_shape()
 
-## Feinjustierung der Box-Position relativ zur Tür-Node
+## Fine-tuning of the box position relative to the door node
 @export var zone_offset: Vector3 = Vector3.ZERO:
 	set(v):
 		zone_offset = v
 		_update_zone_shape()
 
-## Wähle eine fertige Box-Größe aus
-@export_enum("--- Select Preset ---", "Standard Door (1.6m x 2.2m x 1.6m)", "Large Trigger Zone (2.5m x 2.5m x 2.5m)", "Breite Gang-Zone (4.0m x 2.5m x 2.0m)", "Schmale Luke (1.0m x 1.8m x 1.0m)") var apply_size_preset: String = "--- Select Preset ---":
+## Choose a preset box size
+@export_enum("--- Select Preset ---", "Standard Door (1.6m x 2.2m x 1.6m)", "Large Trigger Zone (2.5m x 2.5m x 2.5m)", "Wide Corridor Zone (4.0m x 2.5m x 2.0m)", "Narrow Hatch (1.0m x 1.8m x 1.0m)") var apply_size_preset: String = "--- Select Preset ---":
 	set(v):
 		if v != "--- Select Preset ---":
 			match v:
@@ -50,20 +50,20 @@ enum TriggerMode {
 					zone_size = Vector3(1.6, 2.2, 1.6)
 				"Large Trigger Zone (2.5m x 2.5m x 2.5m)":
 					zone_size = Vector3(2.5, 2.5, 2.5)
-				"Breite Gang-Zone (4.0m x 2.5m x 2.0m)":
+				"Wide Corridor Zone (4.0m x 2.5m x 2.0m)":
 					zone_size = Vector3(4.0, 2.5, 2.0)
-				"Schmale Luke (1.0m x 1.8m x 1.0m)":
+				"Narrow Hatch (1.0m x 1.8m x 1.0m)":
 					zone_size = Vector3(1.0, 1.8, 1.0)
 			apply_size_preset = "--- Select Preset ---"
 			notify_property_list_changed()
 
-## Zeigt im 3D-Editor ein transparentes Farb-Volumen an, damit man die Zone genau sieht!
+## Displays a transparent color volume in the 3D editor so the zone is clearly visible!
 @export var show_editor_preview: bool = true:
 	set(v):
 		show_editor_preview = v
 		_update_editor_preview()
 
-## Farbe der visuellen Abfang-Box im Editor
+## Color of the visual catch box in the editor
 @export var preview_color: Color = Color(0.18, 0.75, 1.0, 0.32):
 	set(v):
 		preview_color = v
@@ -102,7 +102,7 @@ func _update_collision_layer() -> void:
 		if is_in_group("interactables"):
 			remove_from_group("interactables")
 
-## Passt die CollisionShape3D an die eingestellte zone_size an
+## Adjusts the CollisionShape3D to the configured zone_size
 func _update_zone_shape() -> void:
 	var col_shape := find_child("CollisionShape3D", true, false) as CollisionShape3D
 	if not col_shape:
@@ -121,7 +121,7 @@ func _update_zone_shape() -> void:
 	
 	_update_editor_preview()
 
-## Rendert eine visuelle Box im 3D-Editor
+## Renders a visual box in the 3D editor
 func _update_editor_preview() -> void:
 	if not Engine.is_editor_hint():
 		if _preview_mesh:
@@ -165,7 +165,7 @@ func can_interact(_player: Node) -> bool:
 		return false
 	return (trigger_mode == TriggerMode.INTERACT_KEY or trigger_mode == TriggerMode.BOTH)
 
-## Entschärft die Türzone sofort, wenn der Spieler beim Szenenstart bereits darin steht
+## Disarms the door zone immediately if the player is already standing inside at scene start
 func disarm_if_overlapping(player_node: Node) -> void:
 	if not player_node or not is_inside_tree():
 		return
@@ -178,7 +178,7 @@ func _on_disarm_body_exited(body: Node3D) -> void:
 	if body.is_in_group("player") or body.name == "Player":
 		if body_exited.is_connected(_on_disarm_body_exited):
 			body_exited.disconnect(_on_disarm_body_exited)
-		# 0.4 Sekunden Puffer nach Verlassen der Türzone
+		# 0.4 second buffer after leaving the door zone
 		get_tree().create_timer(0.4).timeout.connect(func(): _cooldown = false)
 
 func interact(player: Node) -> void:
@@ -211,20 +211,20 @@ func _trigger_transition() -> void:
 	_cooldown = true
 	get_tree().create_timer(1.2).timeout.connect(func(): _cooldown = false)
 	
-	# Spieler-Momentum sofort stoppen (verhindert Hinauslaufen ins Leere während Fade-Out)
+	# Stop player momentum immediately (prevents walking out into the void during fade-out)
 	var cur_scene := get_tree().current_scene if get_tree() else null
 	if cur_scene:
 		var p := cur_scene.find_child("Player", true, false) as CharacterBody3D
 		if p:
 			p.velocity = Vector3.ZERO
 	
-	# Bevorzuge modernes SceneTransition-System
+	# Prefer modern SceneTransition system
 	if st and st.world_map:
 		var target_sid: StringName = target_scene_id
 		var target_sp: StringName = target_spawn_id
 		
 		if not is_exit_door:
-			# Wir betreten einen Innenraum / Schiffskabine: Ausgangsort sichern
+			# Entering an interior / ship cabin: save origin location
 			var curr_path := cur_scene.scene_file_path if cur_scene else ""
 			var curr_sid: StringName = &""
 			if not curr_path.is_empty():
@@ -247,7 +247,7 @@ func _trigger_transition() -> void:
 			if target_sp.is_empty():
 				target_sp = &""
 		else:
-			# is_exit_door == true: Zurück zur Overworld oder Herkunftsszene
+			# is_exit_door == true: Return to overworld or origin scene
 			var last_sid: StringName = st.get("last_exterior_scene_id") if "last_exterior_scene_id" in st else &""
 			if last_sid.is_empty() and rm and not rm.overworld_scene_path.is_empty():
 				last_sid = st.world_map.find_scene_id_by_path(rm.overworld_scene_path)
@@ -267,7 +267,7 @@ func _trigger_transition() -> void:
 		st.go_to(target_sid, target_sp)
 		return
 		
-	# Fallback auf Legacy RoomManager
+	# Fallback to legacy RoomManager
 	if rm:
 		if is_exit_door:
 			if return_spawn_position != Vector3.ZERO and rm.overworld_return_position == Vector3.ZERO:

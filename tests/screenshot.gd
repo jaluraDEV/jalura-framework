@@ -1,7 +1,7 @@
 extends Node
 
-## Rendert das Demo-Level und speichert einen Screenshot.
-## Aufruf: godot --path . res://tests/screenshot.tscn --resolution 1280x720
+## Renders the demo level and saves a screenshot.
+## Usage: godot --path . res://tests/screenshot.tscn --resolution 1280x720
 
 func _ready() -> void:
 	await get_tree().process_frame

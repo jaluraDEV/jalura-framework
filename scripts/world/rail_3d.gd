@@ -3,12 +3,12 @@ class_name Rail3D
 extends Path3D
 
 ## Rail3D
-## Dynamische Schiene für Barnaby Rail-Grinding.
-## Basiert auf Path3D: Im Editor können Kurvenpunkte frei platziert und mit Bezier-Handles gebogen werden.
-## Erzeugt automatisch in Echtzeit ein 3D-Rohr-Mesh (Einzel- oder Doppelschiene) mit UVs und Normalen.
+## Dynamic rail for Barnaby rail grinding.
+## Based on Path3D: curve points can be freely placed in the editor and bent with Bezier handles.
+## Automatically generates a 3D pipe mesh (single or double rail) with UVs and normals in real time.
 
 @export_group("🛠️ Rail Toolkit (Editor Helpers)")
-## Dupliziert die Kurve, damit Änderungen an dieser Rail NICHT andere Rails oder die Original-Szene verändern!
+## Duplicates the curve so changes to this rail do NOT affect other rails or the original scene!
 @export var make_curve_unique: bool = false:
 	set(v):
 		if v:
@@ -16,14 +16,14 @@ extends Path3D
 			make_curve_unique = false
 			notify_property_list_changed()
 
-## Wähle eine fertige Kurvenform aus, um sofort eine saubere Strecke zu erhalten.
+## Select a ready-made curve shape to immediately get a clean track.
 @export_enum("--- Select Preset ---", "Standard S-Curve (20m)", "Straight Line (25m)", "Big Jump / Kicker", "U-Turn (180 Deg)", "Endless Loop") var apply_preset: String = "--- Select Preset ---":
 	set(v):
 		if v != "--- Select Preset ---":
 			_toolkit_apply_preset(v)
 			apply_preset = "--- Select Preset ---"
 
-## Berechnet automatisch weiche, harmonische Bezier-Griffe (Tangenten) für alle Punkte, um Kanten/Knicke zu entfernen.
+## Automatically calculates smooth, harmonious Bezier handles (tangents) for all points to remove sharp edges/kinks.
 @export var auto_smooth_tangents: bool = false:
 	set(v):
 		if v:
@@ -31,7 +31,7 @@ extends Path3D
 			auto_smooth_tangents = false
 			notify_property_list_changed()
 
-## Kehrt Start- und Endpunkt sowie Fahrtrichtung der Schiene um.
+## Reverses the start and end points as well as the travel direction of the rail.
 @export var reverse_direction: bool = false:
 	set(v):
 		if v:
@@ -39,7 +39,7 @@ extends Path3D
 			reverse_direction = false
 			notify_property_list_changed()
 
-## Verlängert die Schiene am Ende um 5 Meter in Fahrtrichtung.
+## Extends the rail at the end by 5 meters in the travel direction.
 @export var extend_rail_5m: bool = false:
 	set(v):
 		if v:
@@ -47,7 +47,7 @@ extends Path3D
 			extend_rail_5m = false
 			notify_property_list_changed()
 
-## Löscht den letzten Punkt der Schiene (mindestens 2 Punkte bleiben erhalten).
+## Removes the last point of the rail (at least 2 points are kept).
 @export var remove_last_point: bool = false:
 	set(v):
 		if v:
@@ -55,7 +55,7 @@ extends Path3D
 			remove_last_point = false
 			notify_property_list_changed()
 
-## Passt alle Kurvenpunkte automatisch an die Geländehöhe (Boden/Insel/Docks) an (+ ground_offset).
+## Automatically snaps all curve points to the terrain height (ground/island/docks) (+ ground_offset).
 @export var snap_points_to_ground: bool = false:
 	set(v):
 		if v:
@@ -63,7 +63,7 @@ extends Path3D
 			snap_points_to_ground = false
 			notify_property_list_changed()
 
-@export var ground_offset: float = 1.2 ## Gewünschte Schienenhöhe über dem Boden beim Snappen (Standard: 1.2m)
+@export var ground_offset: float = 1.2 ## Desired rail height above ground when snapping (default: 1.2m)
 
 @export_group("Visuals & Profile")
 @export var rail_material: Material:
@@ -92,44 +92,44 @@ extends Path3D
 		_regenerate_mesh()
 
 @export_group("🏗️ Support Pillars")
-## Erzeugt automatisch vertikale Stützpfeiler von der Schiene zum Boden
+## Automatically generates vertical support pillars from the rail to the ground
 @export var generate_pillars: bool = true:
 	set(v):
 		generate_pillars = v
 		_regenerate_mesh()
 
-## Abstand zwischen zwei Stützpfeilern in Metern (z.B. 6.0m)
+## Distance between two support pillars in meters (e.g. 6.0m)
 @export_range(1.0, 30.0, 0.5) var pillar_spacing: float = 6.0:
 	set(v):
 		pillar_spacing = maxf(1.0, v)
 		_regenerate_mesh()
 
-## Radius der zylindrischen Stützpfeiler (z.B. 0.055m)
+## Radius of the cylindrical support pillars (e.g. 0.055m)
 @export_range(0.02, 0.25, 0.005) var pillar_radius: float = 0.055:
 	set(v):
 		pillar_radius = maxf(0.01, v)
 		_regenerate_mesh()
 
-## Maximale Höhe / Tiefe, bis zu der ein Pfeiler nach unten reicht
+## Maximum height / depth a pillar can reach downward
 @export var max_pillar_height: float = 35.0:
 	set(v):
 		max_pillar_height = maxf(1.0, v)
 		_regenerate_mesh()
 
-## Eigenes Material für die Stützpfeiler (falls leer, wird das Rail-Material genutzt)
+## Custom material for the support pillars (if empty, the rail material is used)
 @export var pillar_material: Material:
 	set(v):
 		pillar_material = v
 		_regenerate_mesh()
 
 @export_group("Grind Gameplay")
-@export var min_grind_speed: float = 10.5         ## Mindest-Grind-Geschwindigkeit (m/s)
-@export var max_grind_speed: float = 21.0         ## Maximale Grind-Geschwindigkeit (m/s)
-@export var grind_downhill_accel: float = 15.0    ## Beschleunigung bei Gefälle (m/s^2)
-@export var grind_uphill_decel: float = 9.5       ## Abbremsung bei Steigung (m/s^2)
-@export var grind_brake_force: float = 16.0       ## Bremse bei gehaltener Ducken-Taste (m/s^2)
-@export var grind_dash_boost: float = 8.5         ## Speed-Impuls bei Dash-Taste auf der Schiene
-@export var snap_distance: float = 1.35           ## Max. Distanz, ab der Barnaby auf die Schiene einrastet
+@export var min_grind_speed: float = 10.5         ## Minimum grind speed (m/s)
+@export var max_grind_speed: float = 21.0         ## Maximum grind speed (m/s)
+@export var grind_downhill_accel: float = 15.0    ## Downhill acceleration (m/s^2)
+@export var grind_uphill_decel: float = 9.5       ## Uphill deceleration (m/s^2)
+@export var grind_brake_force: float = 16.0       ## Braking force while holding crouch (m/s^2)
+@export var grind_dash_boost: float = 8.5         ## Speed impulse when pressing dash on the rail
+@export var snap_distance: float = 1.35           ## Max distance at which Barnaby snaps onto the rail
 
 var _mesh_instance: MeshInstance3D
 var _pillars_mesh: MeshInstance3D
@@ -161,8 +161,8 @@ func _auto_ensure_unique_curve() -> void:
 	if not Engine.is_editor_hint() or not is_inside_tree() or not curve:
 		return
 	var edited_root := get_tree().edited_scene_root if get_tree() else null
-	# Wenn diese Instanz in einer übergeordneten Szene (z.B. overworld.tscn) liegt,
-	# trennen wir sie automatisch vom Template ab, um synchrone Verformungen zu verhindern!
+	# If this instance is inside a parent scene (e.g. overworld.tscn),
+	# automatically detach it from the template to prevent synchronous deformations!
 	if edited_root and edited_root != self:
 		if curve.resource_path.begins_with("res://szenen/world/rail_3d.tscn") or curve.resource_name == "template_curve":
 			curve = curve.duplicate(true)
@@ -173,11 +173,11 @@ func _auto_ensure_unique_curve() -> void:
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if not curve:
-		warnings.append("Deine Schiene hat noch keine Strecke. Wähle oben eine fertige Form oder klicke auf Strecke weiterzeichnen.")
+		warnings.append("Your rail has no path yet. Choose a preset shape above or click to continue drawing the path.")
 	elif curve.point_count < 2:
-		warnings.append("Deine Schiene braucht mindestens zwei Punkte. Zeichne einen weiteren Punkt auf den Boden.")
+		warnings.append("Your rail needs at least two points. Draw another point on the ground.")
 	elif curve.get_baked_length() < 0.1:
-		warnings.append("Die Schiene ist zu kurz. Setze den nächsten Punkt weiter entfernt.")
+		warnings.append("The rail is too short. Place the next point further away.")
 	return warnings
 
 func _on_curve_changed() -> void:
@@ -198,7 +198,7 @@ func _ensure_pillars_mesh() -> void:
 		_pillars_mesh.name = "PillarsMesh"
 		add_child(_pillars_mesh)
 
-## Regeneriert das 3D-Mesh der Schiene entlang des Path3D-Pfades
+## Regenerates the 3D mesh of the rail along the Path3D path
 func _regenerate_mesh() -> void:
 	if not is_inside_tree():
 		return
@@ -238,7 +238,7 @@ func _regenerate_mesh() -> void:
 
 	_regenerate_pillars_mesh()
 
-## Generiert vertikale Stützpfeiler (Support Pillars) von der Schiene zum Untergrund
+## Generates vertical support pillars from the rail to the ground
 func _regenerate_pillars_mesh() -> void:
 	_ensure_pillars_mesh()
 	if not _pillars_mesh:
@@ -309,12 +309,12 @@ func _regenerate_pillars_mesh() -> void:
 			var norm := Vector3(cos(angle), 0, sin(angle))
 			var u := float(s) / float(sides)
 
-			# Unten
+			# Bottom
 			st.set_normal(norm)
 			st.set_uv(Vector2(u, 0.0))
 			st.add_vertex(pillar_bot + norm * (pillar_radius * 1.3))
 
-			# Oben
+			# Top
 			st.set_normal(norm)
 			st.set_uv(Vector2(u, height))
 			st.add_vertex(pillar_top + norm * pillar_radius)
@@ -336,7 +336,7 @@ func _regenerate_pillars_mesh() -> void:
 
 		total_pillar_verts += sides * 2
 
-		# Bei Doppelschiene: Horizontale Querverbindung (Crossbar Bracket)
+		# For double rail: horizontal crossbar bracket
 		if double_pipe:
 			var bar_base_idx := total_pillar_verts
 			var half_span := pipe_spacing * 0.5
@@ -425,7 +425,7 @@ func _build_pipe_vertices(st: SurfaceTool, length: float, steps: int, x_offset: 
 			st.add_index(c)
 
 # ---------------------------------------------------------
-# Toolkit Helper Funktionen
+# Toolkit Helper Functions
 # ---------------------------------------------------------
 
 func _toolkit_make_curve_unique() -> void:
@@ -438,7 +438,7 @@ func _toolkit_make_curve_unique() -> void:
 	_regenerate_mesh()
 	notify_property_list_changed()
 	update_configuration_warnings()
-	print("[Rail3D] 🔀 Kurve ist jetzt 100% unabhängig (Unique)!")
+	print("[Rail3D] 🔀 Curve is now 100% independent (Unique)!")
 
 func _toolkit_apply_preset(preset_name: String) -> void:
 	var c := Curve3D.new()
@@ -471,7 +471,7 @@ func _toolkit_apply_preset(preset_name: String) -> void:
 	_regenerate_mesh()
 	notify_property_list_changed()
 	update_configuration_warnings()
-	print("[Rail3D] 🎨 Preset '%s' erfolgreich angewendet!" % preset_name)
+	print("[Rail3D] 🎨 Preset '%s' applied successfully!" % preset_name)
 
 func _toolkit_auto_smooth() -> void:
 	if not curve or curve.point_count < 2:
@@ -516,7 +516,7 @@ func _toolkit_auto_smooth() -> void:
 			
 	_regenerate_mesh()
 	notify_property_list_changed()
-	print("[Rail3D] ✨ Alle Kurventangenten wurden harmonisch geglättet!")
+	print("[Rail3D] ✨ All curve tangents smoothed harmoniously!")
 
 func _toolkit_reverse() -> void:
 	if not curve or curve.point_count < 2:
@@ -535,7 +535,7 @@ func _toolkit_reverse() -> void:
 		curve.changed.connect(_on_curve_changed)
 	_regenerate_mesh()
 	notify_property_list_changed()
-	print("[Rail3D] 🔄 Fahrtrichtung erfolgreich umgekehrt!")
+	print("[Rail3D] 🔄 Travel direction reversed successfully!")
 
 func _toolkit_extend(dist: float) -> void:
 	if not curve or curve.point_count < 2:
@@ -551,27 +551,27 @@ func _toolkit_extend(dist: float) -> void:
 	curve.add_point(new_pos, -dir * (dist * 0.35), Vector3.ZERO)
 	_regenerate_mesh()
 	notify_property_list_changed()
-	print("[Rail3D] ➕ Schiene um %.1f Meter verlängert (Neuer Endpunkt: %s)!" % [dist, new_pos])
+	print("[Rail3D] ➕ Rail extended by %.1f meters (New endpoint: %s)!" % [dist, new_pos])
 
 func _toolkit_remove_last() -> void:
 	if not curve or curve.point_count <= 2:
-		print("[Rail3D] ⚠️ Mindestens 2 Punkte müssen erhalten bleiben!")
+		print("[Rail3D] ⚠️ At least 2 points must remain!")
 		return
 	curve.remove_point(curve.point_count - 1)
 	_regenerate_mesh()
 	notify_property_list_changed()
-	print("[Rail3D] ➖ Letzter Punkt entfernt (Verbleibende Punkte: %d)!" % curve.point_count)
+	print("[Rail3D] ➖ Last point removed (Remaining points: %d)!" % curve.point_count)
 
 func _toolkit_snap_to_ground() -> void:
 	if not curve or curve.point_count == 0:
 		return
 	var world_3d := get_world_3d()
 	if not world_3d:
-		print("[Rail3D] Kein World3D verfügbar zum Snappen.")
+		print("[Rail3D] No World3D available for snapping.")
 		return
 	var space_state := world_3d.direct_space_state
 	if not space_state:
-		print("[Rail3D] Kein SpaceState verfügbar zum Snappen.")
+		print("[Rail3D] No SpaceState available for snapping.")
 		return
 	var snapped_count := 0
 	for i in range(curve.point_count):
@@ -588,10 +588,10 @@ func _toolkit_snap_to_ground() -> void:
 			snapped_count += 1
 	_regenerate_mesh()
 	notify_property_list_changed()
-	print("[Rail3D] 🏔️ %d / %d Kurvenpunkte an Boden/Kollision angepasst (%.1fm über Boden)!" % [snapped_count, curve.point_count, ground_offset])
+	print("[Rail3D] 🏔️ Snapped %d / %d curve points to ground/collision (%.1fm above ground)!" % [snapped_count, curve.point_count, ground_offset])
 
 # ---------------------------------------------------------
-# Öffentliche API für Toolkit & Zeichenmodus
+# Public API for Toolkit & Draw Mode
 # ---------------------------------------------------------
 
 func toolkit_make_curve_unique() -> void:
@@ -612,7 +612,7 @@ func toolkit_remove_last() -> void:
 func toolkit_snap_to_ground() -> void:
 	_toolkit_snap_to_ground()
 
-## Fügt einen neuen Schienenpunkt per Klick im 3D-Viewport hinzu (Click-to-Draw)
+## Adds a new rail point by clicking in the 3D viewport (Click-to-Draw)
 func toolkit_add_point_at_world_pos(world_pos: Vector3, auto_smooth: bool = true) -> void:
 	if not curve:
 		curve = Curve3D.new()
@@ -642,36 +642,36 @@ func toolkit_add_point_at_world_pos(world_pos: Vector3, auto_smooth: bool = true
 	else:
 		_regenerate_mesh()
 
-	print("[Rail3D] ✏️ Neuer Schienenpunkt an Position %s hinzugefügt! (Gesamtpunkte: %d)" % [world_pos, curve.point_count])
+	print("[Rail3D] ✏️ Added new rail point at position %s! (Total points: %d)" % [world_pos, curve.point_count])
 
 
 # ---------------------------------------------------------
-# Grind Gameplay Abfragen
+# Grind Gameplay Queries
 # ---------------------------------------------------------
 
-## Gibt den nächsten Offset entlang der Schiene zu einem Weltpunkt zurück
+## Returns the closest offset along the rail to a world point
 func get_closest_offset_to_world_point(world_pt: Vector3) -> float:
 	if not curve:
 		return 0.0
 	var local_pt := to_local(world_pt)
 	return curve.get_closest_offset(local_pt)
 
-## Gibt Weltposition und Orientierungstransform an einem Offset zurück
+## Returns world position and orientation transform at an offset
 func get_world_transform_at_offset(offset_dist: float) -> Transform3D:
 	if not curve:
 		return global_transform
 	var local_trans := curve.sample_baked_with_rotation(offset_dist, true, true)
 	return global_transform * local_trans
 
-## Berechnet Tangente / Vorwärtsrichtung an einem Offset in Weltkoordinaten
+## Calculates tangent / forward direction at an offset in world coordinates
 func get_forward_at_offset(offset_dist: float) -> Vector3:
 	if not curve or curve.point_count < 2:
 		return -global_transform.basis.z
 	var local_trans := curve.sample_baked_with_rotation(offset_dist, true, false)
 	return (global_transform.basis * (-local_trans.basis.z)).normalized()
 
-## Berechnet stabilen Up-Vector an einem Offset in Weltkoordinaten (immer zur oberen Hemisphäre).
-## Verhindert das Umklappen (Frenet-Inversion), das bei 3D-Kurven mit Wendepunkten auftritt.
+## Calculates a stable up vector at an offset in world coordinates (always pointing to the upper hemisphere).
+## Prevents flipping (Frenet inversion) that occurs on 3D curves with inflection points.
 func get_up_at_offset(offset_dist: float) -> Vector3:
 	if not curve or curve.point_count < 2:
 		return global_transform.basis.y
@@ -687,8 +687,8 @@ func get_up_at_offset(offset_dist: float) -> Vector3:
 		surface_up = -surface_up
 	return surface_up
 
-## Liefert Weltposition, Vorwärtsvektor, stabiles UP und die vollständige 3D-Orientierungsbasis
-## für das Grinden an einem bestimmten Offset.
+## Returns world position, forward vector, stable UP, and the full 3D orientation basis
+## for grinding at a specific offset.
 func sample_grind_pose(offset_dist: float, direction: float = 1.0) -> Dictionary:
 	var total_len := get_rail_length()
 	var d := clampf(offset_dist, 0.0, total_len) if total_len > 0.0 else 0.0
@@ -702,7 +702,7 @@ func sample_grind_pose(offset_dist: float, direction: float = 1.0) -> Dictionary
 	var ortho_up := right.cross(travel_fwd).normalized()
 	var grind_basis := Basis(right, ortho_up, -travel_fwd)
 	
-	# Banking / Neigung in Kurven (leichte Zentrifugalkraft-Neigung)
+	# Banking / tilt in curves (slight centrifugal force tilt)
 	if total_len > 1.0:
 		var sample_step := 0.8 * (1.0 if direction >= 0.0 else -1.0)
 		var ahead_d := clampf(d + sample_step, 0.0, total_len)
@@ -718,11 +718,11 @@ func sample_grind_pose(offset_dist: float, direction: float = 1.0) -> Dictionary
 		"basis": grind_basis
 	}
 
-## Gesamtlänge der Schiene
+## Total length of the rail
 func get_rail_length() -> float:
 	return curve.get_baked_length() if curve else 0.0
 
-## Prüft ob die Schiene ein geschlossener Loop ist
+## Checks if the rail is a closed loop
 func is_rail_closed() -> bool:
 	if not curve or curve.point_count < 3:
 		return false

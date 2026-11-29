@@ -2,17 +2,17 @@
 class_name BouncePadBehavior
 extends ObjectBehavior
 
-## Baustein: Sprung-Plattform / Trampolin (BouncePadBehavior).
-## Katapultiert den Spieler oder Kisten/Blöcke mit einstellbarer Kraft in die Luft.
-## Unterstützt Super-Bounce (erhöhte Sprungkraft bei Jump-Tastendruck im Moment des Aufpralls),
-## elastisches Durchfedern (Rebound-Animation), Soundeffekte und Zielfernsteuerung.
+## Behavior: Bounce Pad / Trampoline (BouncePadBehavior).
+## Launches the player or crates/blocks into the air with configurable force.
+## Supports Super-Bounce (increased jump force when pressing jump at the moment of impact),
+## elastic rebound animation, sound effects, and remote target control.
 
 signal bounced(body: Node, force: float, is_super: bool)
 
 enum LaunchDirectionMode {
-	WORLD_UP = 0,             ## Immer absolut senkrecht nach oben (Vector3.UP)
-	PAD_UP = 1,               ## Entlang der Plattform-Ausrichtung (Basis-Y, für geneigte Katapulte)
-	PLAYER_FORWARD_BIASED = 2 ## Senkrecht nach oben + dynamischer Schub in Spieler-Blickrichtung
+	WORLD_UP = 0,             ## Always strictly straight up (Vector3.UP)
+	PAD_UP = 1,               ## Along the pad's orientation (basis Y, for tilted catapults)
+	PLAYER_FORWARD_BIASED = 2 ## Straight up + dynamic boost in player's facing direction
 }
 
 @export_group("Jump Settings")
@@ -75,7 +75,7 @@ enum LaunchDirectionMode {
 
 @export_group("Toast Feedback")
 @export var activate_toast_badge: String = "🦘"
-@export var activate_toast_title: String = "TRAMPOLIN"
+@export var activate_toast_title: String = "BOUNCE PAD"
 @export var activate_toast_message: String = ""
 
 var _overlapping_bodies: Array[Node] = []
@@ -102,7 +102,7 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		call_deferred("_setup_audio_player")
 
-## Sprung-Plattformen werden rein physisch betreten, nicht mit der Taste 'E' bedient.
+## Bounce pads are triggered purely physically, not operated with the 'E' key.
 func can_interact(_player: Node) -> bool:
 	return false
 
@@ -126,7 +126,7 @@ func _physics_process(delta: float) -> void:
 	if _cooldown_timer > 0.0:
 		_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
 
-	# Wasser-Wippen (Sanftes Schaukeln auf Wellen + Einknicken beim Aufprall)
+	# Water bobbing (gentle rocking on waves + dipping on impact)
 	if water_bob_enabled:
 		var vis := _get_visual_node()
 		if vis:
@@ -144,14 +144,14 @@ func _physics_process(delta: float) -> void:
 			vis.position = Vector3(_base_visual_pos.x, _base_visual_pos.y + wave_y, _base_visual_pos.z)
 			vis.rotation = Vector3(_base_visual_rot.x + wave_rx, _base_visual_rot.y, _base_visual_rot.z + wave_rz)
 
-	# Prüfen, ob Körper auf der Plattform stehen oder landen
+	# Check if bodies are standing or landing on the pad
 	if _cooldown_timer <= 0.0 and not _overlapping_bodies.is_empty():
 		for body in _overlapping_bodies:
 			if not is_instance_valid(body):
 				continue
 			if body is CharacterBody3D:
 				var cb := body as CharacterBody3D
-				# Auslösen, wenn der Körper nach unten fällt oder auf dem Boden steht
+				# Trigger when the body is falling downward or standing on the floor
 				if cb.velocity.y <= 1.5 or cb.is_on_floor():
 					trigger_bounce(cb)
 					break
@@ -242,7 +242,7 @@ func _on_body_entered(body: Node) -> void:
 func _on_body_exited(body: Node) -> void:
 	_overlapping_bodies.erase(body)
 
-## Löst den Katapult-Sprung für den übergebenen Körper (oder den ersten anwesenden) aus.
+## Triggers the catapult jump for the given body (or the first one present).
 func trigger_bounce(body: Node = null) -> void:
 	if not is_inside_tree() and body == null:
 		return
@@ -251,13 +251,13 @@ func trigger_bounce(body: Node = null) -> void:
 		if not _overlapping_bodies.is_empty():
 			body = _overlapping_bodies[0]
 		else:
-			# Fallback: Spieler in Szene suchen
+			# Fallback: search for player in scene
 			body = get_tree().get_first_node_in_group("player")
 
 	if not body or not is_instance_valid(body):
 		return
 
-	# Super-Bounce Ermittlung: Drückt oder hält der Spieler im Moment des Aufpralls die Sprungtaste?
+	# Super-Bounce check: Is the player pressing or holding the jump key at the moment of impact?
 	var is_super := false
 	if allow_super_bounce:
 		if body.has_method("_is_jump_held") and body.call("_is_jump_held"):
@@ -271,7 +271,7 @@ func trigger_bounce(body: Node = null) -> void:
 
 	var effective_force := super_bounce_velocity if is_super else bounce_velocity
 
-	# Berechne Richtungsvektor
+	# Calculate direction vector
 	var launch_vec := Vector3.ZERO
 	match launch_direction_mode:
 		LaunchDirectionMode.WORLD_UP:
@@ -296,7 +296,7 @@ func trigger_bounce(body: Node = null) -> void:
 			var fwd := _get_body_forward_direction(body)
 			launch_vec += fwd * maxf(forward_boost, 4.5)
 
-	# Impuls auf den Körper übertragen
+	# Transfer impulse to the body
 	if body.has_method("bounce"):
 		var horiz_boost := Vector3(launch_vec.x, 0.0, launch_vec.z)
 		body.bounce(launch_vec.y, horiz_boost, is_super)
@@ -311,7 +311,7 @@ func trigger_bounce(body: Node = null) -> void:
 		var rb := body as RigidBody3D
 		rb.linear_velocity = launch_vec
 
-	# Visuelle Feder-Animation (Squash & Rebound) + Wipp-Impuls
+	# Visual spring animation (squash & rebound) + bobbing impulse
 	if water_bob_enabled:
 		_bob_dip = 0.22 * (1.3 if is_super else 1.0)
 		if body is Node3D and hub and hub is Node3D:
@@ -322,13 +322,13 @@ func trigger_bounce(body: Node = null) -> void:
 			)
 	_play_rebound_animation(is_super)
 
-	# Sound abspielen
+	# Play sound
 	_play_bounce_audio(is_super)
 
-	# Cooldown setzen
+	# Set cooldown
 	_cooldown_timer = cooldown
 
-	# Signale und Hub-Events
+	# Signals and hub events
 	bounced.emit(body, effective_force, is_super)
 	_resolve_hub()
 	if hub and hub.has_method("emit_object_event"):
@@ -338,7 +338,7 @@ func trigger_bounce(body: Node = null) -> void:
 			"is_super": is_super
 		})
 
-	# Ziel-Objekte ansteuern
+	# Trigger target objects
 	_trigger_targets()
 
 	# Optional Toast Feedback
@@ -352,7 +352,7 @@ func _get_body_forward_direction(body: Node) -> Vector3:
 		return (body.get("move_direction") as Vector3).normalized()
 	if body is Node3D:
 		var n3d := body as Node3D
-		# Prüfe, ob Visual existiert
+		# Check if Visual exists
 		var vis := n3d.find_child("Visual", false, false) as Node3D
 		if vis:
 			return -vis.global_transform.basis.z.normalized()
@@ -374,7 +374,7 @@ func _play_rebound_animation(is_super: bool = false) -> void:
 	var dur := rebound_duration
 
 	_rebound_tween = create_tween()
-	# Phase 1: Schnell nach unten eindrücken und seitlich ausbeulen
+	# Phase 1: Press down quickly and bulge sideways
 	var squash_scale := Vector3(
 		_base_visual_scale.x * (1.0 + depth * 0.4),
 		_base_visual_scale.y * maxf(0.3, 1.0 - depth),
@@ -383,7 +383,7 @@ func _play_rebound_animation(is_super: bool = false) -> void:
 	_rebound_tween.tween_property(vis, "scale", squash_scale, dur * 0.22)\
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-	# Phase 2: Elastisch nach oben überschwingen (Rebound Launch)
+	# Phase 2: Overshoot elastically upward (Rebound Launch)
 	var stretch_scale := Vector3(
 		_base_visual_scale.x * (1.0 - depth * 0.2),
 		_base_visual_scale.y * (1.0 + depth * 0.5),
@@ -392,7 +392,7 @@ func _play_rebound_animation(is_super: bool = false) -> void:
 	_rebound_tween.tween_property(vis, "scale", stretch_scale, dur * 0.38)\
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	# Phase 3: Sanft zurück in die Ausgangsform ausschwingen
+	# Phase 3: Gently settle back into the initial shape
 	_rebound_tween.tween_property(vis, "scale", _base_visual_scale, dur * 0.4)\
 		.set_trans(Tween.TRANS_SPRING).set_ease(Tween.EASE_OUT)
 	_rebound_tween.tween_callback(func():

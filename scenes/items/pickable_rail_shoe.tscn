@@ -39,7 +39,7 @@ omni_attenuation = 1.1
 collision_layer = 8
 collision_mask = 2
 script = ExtResource("4_cj50r")
-prompt_text = "Rail Shoes aufheben"
+prompt_text = "Pick up Rail Shoes"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable" unique_id=1154618631]
 shape = SubResource("SphereShape3D_iu14f")

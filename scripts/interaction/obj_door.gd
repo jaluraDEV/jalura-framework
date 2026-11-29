@@ -2,10 +2,10 @@
 class_name ObjDoor
 extends InteractiveObject
 
-## Vorlage für Türen und Tore (ObjDoor).
-## Exponiert wichtige Baustein-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" bearbeitet werden können.
-## Leitet Mechanik, Schloss-Bedingungen und Prompts an das untergeordnete DoorBehavior weiter.
+## Template for doors and gates (ObjDoor).
+## Exposes important behavior settings directly on the root node in the Inspector,
+## so they can be edited without "Editable Children".
+## Forwards mechanics, lock conditions, and prompts to the child DoorBehavior.
 @export_group("Door Mechanics")
 @export var open_mode: DoorBehavior.OpenMode = DoorBehavior.OpenMode.ROTATE:
 	set(val):
@@ -134,7 +134,7 @@ func _sync_door_properties() -> void:
 		door.unlock_prompt = unlock_prompt
 		refresh_prompt()
 
-## Öffentliche Steuerungsmethoden
+## Public control methods
 func open(animate: bool = true, player: Node = null) -> void:
 	var door := find_child("DoorBehavior", false, false) as DoorBehavior
 	if door:

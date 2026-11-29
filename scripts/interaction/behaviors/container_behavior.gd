@@ -2,18 +2,18 @@
 class_name ContainerBehavior
 extends ObjectBehavior
 
-## Baustein: Behälter (z. B. Truhen, Schränke, Kisten, Beete).
-## Verwaltet Inhalte, Öffnungs-Animationen, Schlösser/Schlüssel,
-## Inventar-Voll-Prüfung und Speichern des Zustands.
+## Behavior: Container (e.g., chests, cabinets, crates, planters).
+## Manages contents, opening animations, locks/keys,
+## inventory-full checks, and state persistence.
 
 enum ContainerMode {
-	CHEST = 0,        ## Schatztruhe mit aufklappbarem Deckel
-	CUPBOARD = 1,     ## Schrank mit Schwenktür
-	HARVEST_PATCH = 2 ## Beet / Erntebereich
+	CHEST = 0,        ## Treasure chest with hinged lid
+	CUPBOARD = 1,     ## Cabinet with swinging door
+	HARVEST_PATCH = 2 ## Planter / harvest area
 }
 
 @export_group("Contents")
-## Liste der enthaltenen Items als Dictionaries, z. B. [{"item_id": "apple", "amount": 2}]
+## List of contained items as Dictionaries, e.g. [{"item_id": "apple", "amount": 2}]
 @export var contents: Array = []:
 	set(val):
 		var typed: Array[Dictionary] = []
@@ -36,29 +36,29 @@ enum ContainerMode {
 	set(val):
 		lock_conditions = val.duplicate(true)
 
-@export var key_item_id: String = "" ## Optionales Schlüssel-Item (z. B. 'key_rusty')
-@export var consume_key: bool = false ## Soll der Schlüssel beim Aufschließen verbraucht werden?
+@export var key_item_id: String = "" ## Optional key item (e.g., 'key_rusty')
+@export var consume_key: bool = false ## Should the key be consumed when unlocking?
 @export var locked_message: String = "Locked. You need a key!":
 	set(val):
 		locked_message = val
 
 @export_group("Prompts & Text")
-@export var open_prompt: String = "Öffnen":
+@export var open_prompt: String = "Open":
 	set(val):
 		open_prompt = val
 		notify_state_changed()
 
-@export var unlock_prompt: String = "Aufschließen":
+@export var unlock_prompt: String = "Unlock":
 	set(val):
 		unlock_prompt = val
 		notify_state_changed()
 
-@export var empty_prompt: String = "Hineinschauen":
+@export var empty_prompt: String = "Inspect":
 	set(val):
 		empty_prompt = val
 		notify_state_changed()
 
-@export var loot_prompt: String = "Plündern":
+@export var loot_prompt: String = "Take":
 	set(val):
 		loot_prompt = val
 		notify_state_changed()
@@ -97,11 +97,11 @@ func get_prompt() -> String:
 
 func _can_player_unlock() -> bool:
 	var inv = _get_inventory()
-	# Direkter Schlüssel
+	# Direct key
 	if not key_item_id.is_empty() and inv:
 		if inv.has_item(key_item_id, 1):
 			return true
-	# Schloss-Bedingungen (ItemCondition, FlagCondition etc.)
+	# Lock conditions (ItemCondition, FlagCondition, etc.)
 	if not lock_conditions.is_empty():
 		for cond in lock_conditions:
 			if cond and not cond.is_met(hub if hub else self):
@@ -112,10 +112,10 @@ func _can_player_unlock() -> bool:
 func interact(player: Node) -> bool:
 	_resolve_hub()
 	
-	# 1. Schloss-Logik
+	# 1. Lock logic
 	if is_locked:
 		if _can_player_unlock():
-			# Aufschließen erfolgreich
+			# Unlock successful
 			is_locked = false
 			if hub and "is_locked" in hub:
 				hub.set("is_locked", false)
@@ -124,25 +124,25 @@ func interact(player: Node) -> bool:
 			if hub and hub.has_method("emit_object_event"):
 				hub.call("emit_object_event", &"unlocked", {"player": player, "source": self})
 		else:
-			# Schloss bleibt verschlossen
-			_show_toast("🔒", "VERSCHLOSSEN", locked_message)
+			# Lock remains locked
+			_show_toast("🔒", "LOCKED", locked_message)
 			if hub and hub.has_method("emit_object_event"):
 				hub.call("emit_object_event", &"unlock_failed", {"player": player, "source": self})
 			return true
 
 
 
-	# 2. Öffnen (falls noch geschlossen)
+	# 2. Open (if still closed)
 	if not is_open:
 		is_open = true
 		_update_visual_state(true)
 		if hub and hub.has_method("emit_object_event"):
 			hub.call("emit_object_event", &"opened", {"player": player, "source": self, "contents": contents.duplicate(true)})
 
-	# 3. Plündern / Inventar-Transfer
+	# 3. Loot / Inventory transfer
 	var inv = _get_inventory()
 	if is_empty:
-		_show_toast("📦", "LEER", "Diese Truhe ist bereits leer.")
+		_show_toast("📦", "EMPTY", "This chest is already empty.")
 		notify_state_changed()
 		if hub and hub.has_method("emit_object_event"):
 			hub.call("emit_object_event", &"wobbled", {"player": player, "source": self})
@@ -166,9 +166,9 @@ func interact(player: Node) -> bool:
 			looted_any = true
 			var item_data = inv.get_item_data(item_id)
 			var item_name: String = item_data.name if item_data else item_id
-			_show_toast("🎁", "ERHALTEN", "%dx %s erhalten!" % [amount, item_name])
+			_show_toast("🎁", "OBTAINED", "Obtained %dx %s!" % [amount, item_name])
 		else:
-			# Inventar VOLL: Item verbleibt sicher in der Truhe!
+			# Inventory FULL: Item stays safely in the chest!
 			remaining_contents.append(entry.duplicate())
 			if not inventory_full_reported:
 				var item_data = inv.get_item_data(item_id)

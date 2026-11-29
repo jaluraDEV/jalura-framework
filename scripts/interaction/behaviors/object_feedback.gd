@@ -3,45 +3,45 @@ class_name ObjectFeedback
 extends ObjectBehavior
 
 ## Component: Feedback & Juice (Squash & Stretch / Sounds / Highlights).
-## Reagiert auf Hub-Events und erzeugt saftige, elastische Reaktionen:
-## - Squash & Stretch (elastisches Stauchen und Dehnen per Tween)
-## - In-Range Hervorhebung (sanftes Anheben/Aufpoppen bei Annäherung)
-## - Wackeln / Wobble (drehendes Schütteln)
-## - Sound-Effekte (3D-Audio mit zufälliger Pitch-Variation)
-## - Partikel-Puff (Sternchen- oder Staub-Explosion)
-## Alle Effekte sind einzeln und global pro Objekt konfigurierbar.
+## Reacts to hub events and creates juicy, elastic reactions:
+## - Squash & Stretch (elastic squashing and stretching via Tween)
+## - In-Range Highlight (gentle lifting/popping when approaching)
+## - Wobble (rotational shaking)
+## - Sound Effects (3D audio with random pitch variation)
+## - Particle Puff (star or dust burst)
+## All effects can be configured individually and globally per object.
 
 @export_group("Feedback Master")
-@export var feedback_enabled: bool = true ## Globaler Schalter für alle Effekte dieses Bausteins
-@export var visual_node_path: NodePath ## Optional: Pfad zum Visual/Mesh-Knoten. Wenn leer, wird automatisch 'Visual' oder der Hub genutzt.
+@export var feedback_enabled: bool = true ## Global switch for all effects of this behavior
+@export var visual_node_path: NodePath ## Optional: path to the visual/mesh node. If empty, 'Visual' or the hub is used automatically.
 
 @export_group("Focus & Highlight (In-Range)")
-@export var enable_focus_highlight: bool = true ## Sanftes Anheben/Aufpoppen, wenn der Spieler in Reichweite kommt
-@export var focus_bounce_height: float = 0.06 ## Höhe des kleinen Wippens in Metern
-@export var focus_scale_boost: float = 1.04 ## Skalierungs-Faktor beim Anvisieren
+@export var enable_focus_highlight: bool = true ## Gentle lifting/popping when the player comes into range
+@export var focus_bounce_height: float = 0.06 ## Height of the small bounce in meters
+@export var focus_scale_boost: float = 1.04 ## Scale factor when targeted
 
 @export_group("Squash & Stretch")
-@export var enable_squash: bool = true ## Elastisches Stauchen und Strecken bei Interaktionen
-@export var squash_scale: Vector3 = Vector3(1.18, 0.82, 1.18) ## Dehn-/Stauch-Faktor
-@export var squash_duration: float = 0.35 ## Dauer des elastischen Zurückfederns
+@export var enable_squash: bool = true ## Elastic squashing and stretching on interactions
+@export var squash_scale: Vector3 = Vector3(1.18, 0.82, 1.18) ## Stretch/squash factor
+@export var squash_duration: float = 0.35 ## Duration of the elastic spring-back
 @export var squash_events: Array[StringName] = [&"opened", &"shaken", &"pushed", &"activated", &"deactivated", &"toggled", &"talked", &"interacted", &"picked_up", &"looted"]
 
 @export_group("Wobble")
-@export var enable_wobble: bool = true ## Schnelles Hin- und Herwackeln
-@export var wobble_angle: float = 7.0 ## Wackel-Winkel in Grad
-@export var wobble_duration: float = 0.4 ## Dauer des Wackelns
+@export var enable_wobble: bool = true ## Quick back-and-forth wobbling
+@export var wobble_angle: float = 7.0 ## Wobble angle in degrees
+@export var wobble_duration: float = 0.4 ## Duration of the wobble
 @export var wobble_events: Array[StringName] = [&"shaken", &"wobbled", &"blocked", &"unlock_failed", &"inventory_full"]
 
 @export_group("Audio")
 @export var enable_sound: bool = true
-@export var default_sound: AudioStream = null ## Standard-Sound für Interaktionen
+@export var default_sound: AudioStream = null ## Default sound for interactions
 @export var event_sounds: Dictionary = {} ## Map: event_name (String) -> AudioStream
 @export var sound_pitch_min: float = 0.95
 @export var sound_pitch_max: float = 1.05
 
 @export_group("Particles")
 @export var enable_particles: bool = true
-@export var custom_particles_scene: PackedScene = null ## Optionale eigene Partikelszene
+@export var custom_particles_scene: PackedScene = null ## Optional custom particle scene
 @export var particle_events: Array[StringName] = [&"opened", &"shaken", &"depleted", &"activated", &"deactivated", &"toggled", &"unlocked", &"looted"]
 
 var _base_scale: Vector3 = Vector3.ONE
@@ -107,7 +107,7 @@ func _on_hub_event(event_name: StringName, data: Dictionary = {}) -> void:
 
 	_cache_base_transform()
 
-	# 1. In-Range Fokus Highlight (Annäherung)
+	# 1. In-Range Focus Highlight (approach)
 	if event_name == &"focused":
 		_play_focus_in()
 		return
@@ -119,21 +119,21 @@ func _on_hub_event(event_name: StringName, data: Dictionary = {}) -> void:
 	if enable_squash and squash_events.has(event_name):
 		play_squash()
 
-	# 3. Wackeln / Wobble
+	# 3. Wobble
 	if enable_wobble and wobble_events.has(event_name):
 		play_wobble()
 
-	# 4. Sound abspielen
+	# 4. Play sound
 	if enable_sound:
 		var sound: AudioStream = event_sounds.get(String(event_name), default_sound)
 		if sound:
 			play_sound(sound)
 
-	# 5. Partikel puffen
+	# 5. Particle puff
 	if enable_particles and particle_events.has(event_name):
 		play_particle_puff()
 
-## Spielt einen saftigen elastischen Squash & Stretch-Tween ab
+## Plays a juicy elastic squash & stretch tween
 func play_squash(scale_factor: Vector3 = Vector3.ZERO) -> void:
 	var target := _get_visual_target()
 	if not target or not is_inside_tree():
@@ -149,7 +149,7 @@ func play_squash(scale_factor: Vector3 = Vector3.ZERO) -> void:
 	_current_tween.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	_current_tween.tween_property(target, "scale", _base_scale, squash_duration * 0.7)
 
-## Spielt ein lebendiges Hin- und Herwackeln ab
+## Plays a lively back-and-forth wobble
 func play_wobble(angle_deg: float = 0.0) -> void:
 	var target := _get_visual_target()
 	if not target or not is_inside_tree():
@@ -165,7 +165,7 @@ func play_wobble(angle_deg: float = 0.0) -> void:
 	_current_tween.tween_property(target, "rotation:z", _base_rotation.z + max_angle * 0.35, wobble_duration * 0.25)
 	_current_tween.tween_property(target, "rotation:z", _base_rotation.z, wobble_duration * 0.3)
 
-## Spielt das subtile Hervorheben beim Betreten der Interaktions-Reichweite ab
+## Plays the subtle highlight when entering interaction range
 func _play_focus_in() -> void:
 	if not enable_focus_highlight or _is_focused:
 		return
@@ -183,7 +183,7 @@ func _play_focus_in() -> void:
 	_current_tween.tween_property(target, "position", hop_pos, 0.2)
 	_current_tween.tween_property(target, "scale", hop_scale, 0.2)
 
-## Setzt das Objekt beim Verlassen der Reichweite wieder sanft zurück
+## Gently resets the object when leaving range
 func _play_focus_out() -> void:
 	if not enable_focus_highlight or not _is_focused:
 		return
@@ -198,7 +198,7 @@ func _play_focus_out() -> void:
 	_current_tween.tween_property(target, "position", _base_position, 0.18)
 	_current_tween.tween_property(target, "scale", _base_scale, 0.18)
 
-## Spielt einen Sound-Effekt mit natürlicher Tonhöhen-Variation ab
+## Plays a sound effect with natural pitch variation
 func play_sound(stream: AudioStream) -> void:
 	if not stream or not is_inside_tree():
 		return
@@ -222,7 +222,7 @@ func play_particle_puff() -> void:
 	elif get_parent() is Node3D:
 		spawn_pos = (get_parent() as Node3D).global_position + Vector3(0.0, 0.5, 0.0)
 
-	# Finde einen 3D-Knoten in der Szene zum Einhängen
+	# Find a 3D node in the scene to attach to
 	var spawn_parent: Node = null
 	if hub and hub is Node3D and is_instance_valid(hub):
 		spawn_parent = hub
@@ -240,7 +240,7 @@ func play_particle_puff() -> void:
 			part.global_position = spawn_pos
 		return
 
-	# Prozeduraler, ultra-kompatibler CPUParticles3D-Puff
+	# Procedural, ultra-compatible CPUParticles3D puff
 	var particles := CPUParticles3D.new()
 	particles.emitting = false
 	particles.one_shot = true
@@ -267,7 +267,7 @@ func play_particle_puff() -> void:
 	sphere.material = mat
 	particles.mesh = sphere
 
-	# Sanftes Schrumpfen / Ausfaden vor dem Verschwinden
+	# Gentle shrinking / fading out before disappearing
 	var curve := Curve.new()
 	curve.add_point(Vector2(0.0, 1.0))
 	curve.add_point(Vector2(0.65, 0.95))
@@ -281,7 +281,7 @@ func play_particle_puff() -> void:
 		particles.position = spawn_pos
 	particles.emitting = true
 
-	# Automatisch nach Lebenszeit freigeben
+	# Free automatically after lifetime
 	var tree := get_tree()
 	if tree:
 		var timer := tree.create_timer(particles.lifetime + 0.15)

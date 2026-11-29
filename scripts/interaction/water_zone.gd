@@ -3,15 +3,15 @@ class_name WaterZone
 extends Node3D
 
 ## WaterZone
-## Platzierbares Weltobjekt zur Definition lokaler Wasser- und Giftzonen (Seen, Teiche, Becken).
-## Folgt dem Wurzel-Inspector-Prinzip: Größe, Oberflächenhöhe, Giftigkeit und Respawn-Regeln
-## werden direkt auf dem Wurzelknoten im Inspector konfiguriert.
-## Meldet sich beim Betreten der Szene dynamisch beim Wasser-Modul (PlayerWaterHazard) an
-## und beim Verlassen der Szene wieder ab.
+## Placeable world object for defining local water and toxic zones (lakes, ponds, pools).
+## Follows the root-inspector principle: size, surface height, toxicity, and respawn rules
+## are configured directly on the root node in the Inspector.
+## Dynamically registers with the water module (PlayerWaterHazard) when entering the scene
+## and unregisters when leaving the scene.
 
 enum RespawnMode {
-	LAST_SAFE_GROUND = 0, ## Rückkehr zum zuletzt betretenen sicheren Festland
-	FIXED_SPAWN_POINT = 1 ## Rückkehr zu einem fest zugewiesenen Spawn-Punkt (Marker3D / Node3D)
+	LAST_SAFE_GROUND = 0, ## Return to the last entered safe solid ground
+	FIXED_SPAWN_POINT = 1 ## Return to an explicitly assigned spawn point (Marker3D / Node3D)
 }
 
 @export_group("Water Zone")
@@ -37,7 +37,7 @@ enum RespawnMode {
 		is_toxic = val
 		_update_debug_visual()
 
-@export var submersion_depth: float = 0.30 ## Wie tief die Figur eintaucht, bevor der Wipeout auslöst
+@export var submersion_depth: float = 0.30 ## How deep the character submerges before triggering the wipeout
 
 @export_group("Respawn Behavior")
 @export var respawn_mode: RespawnMode = RespawnMode.LAST_SAFE_GROUND:
@@ -154,9 +154,9 @@ func _update_debug_visual() -> void:
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if size.x <= 0.0 or size.y <= 0.0:
-		warnings.append("WaterZone muss eine positive Größe (Breite X und Tiefe Z) größer als 0 haben.")
+		warnings.append("WaterZone must have a positive size (width X and depth Z) greater than 0.")
 	if zone_name.strip_edges().is_empty():
-		warnings.append("WaterZone sollte einen aussagekräftigen zone_name haben.")
+		warnings.append("WaterZone should have a meaningful zone_name.")
 	if respawn_mode == RespawnMode.FIXED_SPAWN_POINT and not is_instance_valid(fixed_respawn_point) and fixed_respawn_position == Vector3.ZERO:
-		warnings.append("Im Modus FIXED_SPAWN_POINT muss ein fester Respawn-Punkt oder eine Koordinate angegeben werden.")
+		warnings.append("In FIXED_SPAWN_POINT mode, a fixed respawn point or coordinate must be specified.")
 	return warnings

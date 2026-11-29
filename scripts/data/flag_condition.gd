@@ -2,10 +2,10 @@
 class_name FlagCondition
 extends QuestCondition
 
-## Bedingung: Prüft, ob ein Story-Flag in GameFlags gesetzt (oder nicht gesetzt) ist.
+## Condition: Checks whether a story flag is set (or not set) in GameFlags.
 
 @export var flag_id: String = ""
-@export var expected_value: bool = true ## True = Flag muss gesetzt sein, False = Flag darf nicht gesetzt sein
+@export var expected_value: bool = true ## True = flag must be set, False = flag must not be set
 
 func is_met(_context: Node = null) -> bool:
 	if flag_id.is_empty():

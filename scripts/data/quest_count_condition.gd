@@ -1,6 +1,6 @@
 class_name QuestCountCondition
 extends QuestCondition
-## Erfüllt, wenn insgesamt mindestens X Quests abgeschlossen wurden
+## Met when at least X quests in total have been completed
 
 @export var min_completed: int = 1
 

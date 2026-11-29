@@ -2,10 +2,10 @@
 class_name ObjPushable
 extends InteractiveObject
 
-## Vorlage für schiebbare Objekte (Kisten, Steinblöcke, Statuen).
-## Exponiert wichtige Baustein-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne "Editable Children" bearbeitet werden können.
-## Leitet Schiebedistanz, Raster und Prompts an das untergeordnete PushableBehavior weiter.
+## Template for pushable objects (crates, stone blocks, statues).
+## Exposes important behavior settings directly on the root node in the Inspector,
+## so they can be edited without "Editable Children".
+## Forwards push distance, grid snapping, and prompts to the child PushableBehavior.
 @export_group("Push Properties")
 @export var push_trigger: PushableBehavior.PushTrigger = PushableBehavior.PushTrigger.INTERACT:
 	set(val):
@@ -68,7 +68,7 @@ extends InteractiveObject
 		pull_prompt = val
 		_sync_pushable_properties()
 
-@export var blocked_message: String = "Blockiert! Der Weg ist versperrt.":
+@export var blocked_message: String = "Blocked! The way is obstructed.":
 	set(val):
 		blocked_message = val
 		_sync_pushable_properties()

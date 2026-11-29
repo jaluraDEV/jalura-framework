@@ -2,15 +2,15 @@
 class_name SwitchBehavior
 extends ObjectBehavior
 
-## Baustein: Schalter & Hebel (ObjSwitch / ObjLever).
-## Unterstützt TOGGLE-, ONCE- und TIMED-Modus,
-## Animation des Hebelarms / Knopfs, Ansteuerung von Zielobjekten (target_objects),
-## Event-Auslösung und Savegame-Persistenz.
+## Behavior: Switches & Levers (ObjSwitch / ObjLever).
+## Supports TOGGLE, ONCE, and TIMED modes,
+## animation of the lever arm / button, control of target objects (target_objects),
+## event emission, and savegame persistence.
 
 enum SwitchMode {
-	TOGGLE = 0, ## Wechselt bei jeder Betätigung zwischen Aktiv und Inaktiv
-	ONCE = 1,   ## Einmalige Betätigung pro Spielstand; bleibt danach aktiv
-	TIMED = 2   ## Aktiviert sich für 'timed_duration' Sekunden und schaltet sich dann automatisch zurück
+	TOGGLE = 0, ## Switches between active and inactive on each activation
+	ONCE = 1,   ## Single activation per savegame; stays active afterwards
+	TIMED = 2   ## Activates for 'timed_duration' seconds and then automatically switches back
 }
 
 @export_group("Switch Mode")
@@ -27,23 +27,23 @@ enum SwitchMode {
 			hub.set("_is_active", val)
 		notify_state_changed()
 
-@export var timed_duration: float = 5.0 ## Dauer in Sekunden für TIMED-Modus
+@export var timed_duration: float = 5.0 ## Duration in seconds for TIMED mode
 @export var can_player_interact: bool = true
 
 @export_group("Targets & Remote Control")
-## Direkte Zielknoten (z. B. Türen, Tore, Lichter), die gesteuert werden sollen
+## Direct target nodes (e.g., doors, gates, lights) to be controlled
 @export var target_objects: Array[NodePath] = []:
 	set(val):
 		target_objects = val.duplicate()
 
-@export var target_method: String = "toggle" ## Methode am Ziel: 'toggle', 'activate', 'open' etc.
-@export var call_deactivate_on_off: bool = true ## Beim Ausschalten: 'deactivate' oder 'close' am Ziel aufrufen
+@export var target_method: String = "toggle" ## Method on target: 'toggle', 'activate', 'open', etc.
+@export var call_deactivate_on_off: bool = true ## When turning off: call 'deactivate' or 'close' on target
 
 @export_group("Visual Feedback")
-@export var handle_node_path: NodePath = NodePath("LeverHandle") ## Beweglicher Hebelarm oder Knopf
-@export var active_rotation: Vector3 = Vector3(35.0, 0.0, 0.0) ## Drehung in Grad wenn aktiv
-@export var inactive_rotation: Vector3 = Vector3(-35.0, 0.0, 0.0) ## Drehung in Grad wenn inaktiv
-@export var is_button: bool = false ## True = Positionsversatz (Knopf), False = Rotation (Hebel)
+@export var handle_node_path: NodePath = NodePath("LeverHandle") ## Movable lever arm or button
+@export var active_rotation: Vector3 = Vector3(35.0, 0.0, 0.0) ## Rotation in degrees when active
+@export var inactive_rotation: Vector3 = Vector3(-35.0, 0.0, 0.0) ## Rotation in degrees when inactive
+@export var is_button: bool = false ## True = position offset (button), False = rotation (lever)
 @export var active_offset: Vector3 = Vector3(0.0, 0.0, -0.05)
 @export var inactive_offset: Vector3 = Vector3.ZERO
 @export var animation_duration: float = 0.25
@@ -68,7 +68,7 @@ enum SwitchMode {
 
 @export_group("Toast Feedback")
 @export var activate_toast_badge: String = "⚙️"
-@export var activate_toast_title: String = "HEBEL"
+@export var activate_toast_title: String = "LEVER"
 @export var activate_toast_message: String = ""
 
 var _tween: Tween = null

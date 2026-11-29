@@ -1,7 +1,7 @@
 class_name ActivateTargetAction
 extends ReactionAction
 
-## Aktion: Ruft activate(), deactivate() oder toggle() an einem Zielknoten auf.
+## Action: Calls activate(), deactivate(), or toggle() on a target node.
 
 @export var target_path: NodePath
 @export_enum("activate", "deactivate", "toggle") var method: String = "activate"

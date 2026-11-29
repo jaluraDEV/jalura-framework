@@ -2,18 +2,18 @@
 class_name ObjReadable
 extends InteractiveObject
 
-## Vorlage für lesbare und untersuchbare Objekte (ObjReadable / Betten, Konsolen, Regale, Schilder, Tafeln).
-## Exponiert wichtige Baustein-Einstellungen direkt auf dem Wurzel-Node im Inspector,
-## sodass diese ohne Aufklappen von Kind-Knoten bearbeitet werden können.
-## Leitet Title, Lines und Prompt-Text an das untergeordnete ReadableBehavior weiter.
+## Template for readable and inspectable objects (ObjReadable / beds, consoles, shelves, signs, boards).
+## Exposes important behavior settings directly on the root node in the Inspector,
+## so they can be edited without expanding child nodes.
+## Forwards title, lines, and prompt text to the child ReadableBehavior.
 
 @export_group("Text & Dialogue")
-@export var title: String = "Untersuchen":
+@export var title: String = "Inspect":
 	set(val):
 		title = val
 		_sync_readable_properties()
 
-@export_multiline var lines: Array[String] = ["Hier gibt es nichts Besonderes zu sehen."]:
+@export_multiline var lines: Array[String] = ["There is nothing special to see here."]:
 	set(val):
 		var typed_lines: Array[String] = []
 		for item in val:

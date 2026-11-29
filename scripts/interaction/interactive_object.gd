@@ -2,22 +2,22 @@
 class_name InteractiveObject
 extends Node3D
 
-## Hub für modulare Weltobjekte in Barnaby.
-## Verwaltet Bausteine (ObjectBehavior), Interaktionen, Events,
-## automatische Kollisionserzeugung und Savegame-Persistenz.
+## Hub for modular world objects in Barnaby.
+## Manages behaviors (ObjectBehavior), interactions, events,
+## automatic collision generation, and savegame persistence.
 
 signal event(name: StringName, data: Dictionary)
 
 enum CollisionMode {
-	MANUAL = 0,       ## Bereits existierende CollisionShape3D nutzen
-	BOX = 1,          ## Ausgerichtete Box um alle Meshes
-	CONVEX = 2,       ## Konvexe Hülle (für dynamische oder einfache Formen)
-	MULTI_CONVEX = 3, ## Mehrere konvexe Hüllen (für hohle Formen)
-	TRIMESH = 4       ## Exakte Dreiecks-Kollision (NUR für statische Körper!)
+	MANUAL = 0,       ## Use existing CollisionShape3D
+	BOX = 1,          ## Axis-aligned box around all meshes
+	CONVEX = 2,       ## Convex hull (for dynamic or simple shapes)
+	MULTI_CONVEX = 3, ## Multiple convex hulls (for hollow shapes)
+	TRIMESH = 4       ## Exact triangle collision (ONLY for static bodies!)
 }
 
 @export_group("Identification")
-@export var object_id: String = "" ## Stabile ID. Wenn leer, wird sie automatisch aus dem Pfad generiert.
+@export var object_id: String = "" ## Stable ID. If empty, generated automatically from the path.
 
 @export_group("Triggers & Actions")
 @export var triggers: Array[ObjectTrigger] = []
@@ -27,13 +27,13 @@ enum CollisionMode {
 @export_flags_3d_physics var collision_layer: int = 1
 @export_flags_3d_physics var collision_mask: int = 1
 @export var interaction_padding: Vector3 = Vector3(0.6, 0.4, 0.6)
-@export_tool_button("Kollision erzeugen") var bake_collision_button = bake_collision_to_scene
+@export_tool_button("Generate Collision") var bake_collision_button = bake_collision_to_scene
 @export var bake_collision_in_editor: bool = false: set = _set_bake_collision
 
 var interactable: Interactable
 var _executed_triggers: Dictionary = {} # trigger_key: String -> bool
 
-# Cache für berechnete CollisionShapes pro Mesh-Ressource (vermeidet Mehrfachberechnung)
+# Cache for computed CollisionShapes per mesh resource (avoids redundant computation)
 static var _shape_cache: Dictionary = {}
 
 func _ready() -> void:
@@ -51,7 +51,7 @@ func _set_bake_collision(val: bool) -> void:
 		bake_collision_to_scene()
 	bake_collision_in_editor = false
 
-## Erzeugt eine stabile ID aus Szenen- und Node-Pfad, falls keine gesetzt ist
+## Generates a stable ID from scene and node path if none is set
 func _resolve_object_id() -> void:
 	if object_id.is_empty():
 		var scene_path := ""
@@ -63,12 +63,12 @@ func _resolve_object_id() -> void:
 			scene_path = "world"
 		object_id = "%s_%s" % [scene_path, str(get_path()).replace("/root/", "").replace("/", "_")]
 
-	# Prüfung auf doppelte IDs in der Szene
+	# Check for duplicate IDs in the scene
 	if get_tree():
 		var existing := get_tree().get_nodes_in_group("interactive_objects")
 		for node in existing:
 			if node != self and node is InteractiveObject and node.object_id == object_id:
-				push_warning("InteractiveObject: Doppelte object_id '%s' bei '%s' und '%s'! Generiere eindeutigen Suffix." % [object_id, name, node.name])
+				push_warning("InteractiveObject: Duplicate object_id '%s' on '%s' and '%s'! Generating unique suffix." % [object_id, name, node.name])
 				object_id = "%s_%s" % [object_id, str(get_instance_id())]
 				break
 	add_to_group("interactive_objects")
@@ -78,21 +78,21 @@ func _resolve_object_id() -> void:
 # ==========================================
 
 func _setup_interactable() -> void:
-	# 1. Bestehendes Interactable suchen (im Hub oder unter Kindern/Eltern)
+	# 1. Search for existing Interactable (in hub or among children/parents)
 	interactable = find_child("Interactable", true, false) as Interactable
 	if not interactable and get_parent() is Node3D:
 		interactable = get_parent().find_child("Interactable", false, false) as Interactable
 
-	# 2. Wenn keines existiert: ECHTES Interactable (Layer 8, Mask 2, Gruppe "interactables") erzeugen
+	# 2. If none exists: create a REAL Interactable (Layer 8, Mask 2, Group "interactables")
 	if not interactable:
 		interactable = Interactable.new()
 		interactable.name = "Interactable"
 		interactable.collision_layer = 8
 		interactable.collision_mask = 2
 		add_child(interactable)
-		# WICHTIG (Regel b): Niemals interactable.owner setzen! Verhindert Serialisierung in die Level-Szene.
+		# IMPORTANT (Rule b): Never set interactable.owner! Prevents serialization into the level scene.
 
-		# Kollisionsform für die Interaktions-Area erzeugen
+		# Create collision shape for the interaction area
 		var aabb := _calculate_combined_aabb()
 		var col_shape := CollisionShape3D.new()
 		col_shape.name = "InteractionCollision"
@@ -101,9 +101,9 @@ func _setup_interactable() -> void:
 		col_shape.shape = box
 		col_shape.position = aabb.position + (aabb.size * 0.5)
 		interactable.add_child(col_shape)
-		# WICHTIG (Regel b): Niemals col_shape.owner setzen!
+		# IMPORTANT (Rule b): Never set col_shape.owner!
 
-	# 3. Synchronisieren & Verbinden
+	# 3. Synchronize & connect
 	interactable.interactable_id = object_id
 	if not interactable.interacted.is_connected(_on_interacted):
 		interactable.interacted.connect(_on_interacted)
@@ -111,7 +111,7 @@ func _setup_interactable() -> void:
 func _on_interacted(player: Node) -> void:
 	interact(player)
 
-## Öffentliche Schnittstelle für Interaktion (wie durch Interactable oder Tests ausgelöst)
+## Public interface for interaction (as triggered by Interactable or tests)
 func interact(player: Node) -> bool:
 	var behavior := get_active_behavior(player)
 	if behavior:
@@ -136,7 +136,7 @@ func refresh_prompt(player: Node = null) -> void:
 	else:
 		interactable.enabled = false
 
-## Gibt den aktuellen Interaktionsprompt des aktiven Bausteins zurück
+## Returns the current interaction prompt of the active behavior
 func get_prompt(player: Node = null) -> String:
 	var behavior := get_active_behavior(player)
 	if behavior:
@@ -144,7 +144,7 @@ func get_prompt(player: Node = null) -> String:
 	return interactable.prompt_text if is_instance_valid(interactable) else ""
 
 # ==========================================
-# BAUSTEINE (BEHAVIORS) & EVENTS
+# BEHAVIORS & EVENTS
 # ==========================================
 
 func get_behaviors() -> Array[ObjectBehavior]:
@@ -168,7 +168,7 @@ func get_active_behavior(player: Node = null) -> ObjectBehavior:
 				best = b
 	return best
 
-## Feuert ein Event am Hub aus und benachrichtigt verbundene Systeme
+## Emits an event on the hub and notifies connected systems
 func emit_object_event(event_name: StringName, data: Dictionary = {}) -> void:
 	_process_event_triggers(event_name, data)
 	event.emit(event_name, data)
@@ -194,7 +194,7 @@ func _process_event_triggers(event_name: StringName, data: Dictionary) -> void:
 		if trig.once and _executed_triggers.get(tr_key, false):
 			continue
 
-		# Bedingungen prüfen
+		# Check conditions
 		var conditions_met := true
 		for cond in trig.conditions:
 			if cond and not cond.is_met(self):
@@ -203,7 +203,7 @@ func _process_event_triggers(event_name: StringName, data: Dictionary) -> void:
 		if not conditions_met:
 			continue
 
-		# Aktionen ausführen
+		# Execute actions
 		var ctx := {
 			"hub": self,
 			"source": data.get("source", self),
@@ -219,17 +219,17 @@ func _process_event_triggers(event_name: StringName, data: Dictionary) -> void:
 			_executed_triggers[tr_key] = true
 
 # ==========================================
-# AUTOMATISCHE KOLLISION (ANPASSUNG 2 & REGELN a-c)
+# AUTOMATIC COLLISION (ADJUSTMENT 2 & RULES a-c)
 # ==========================================
 
-## Prüft, ob am Objekt oder am Elternkörper bereits eine Kollision vorhanden ist (Regel a)
+## Checks whether the object or parent body already has a collision (Rule a)
 func has_collision() -> bool:
-	# 1. Elternkörper prüfen (falls Hub Kind eines PhysicsBody3D ist)
+	# 1. Check parent body (if hub is child of a PhysicsBody3D)
 	if get_parent() is PhysicsBody3D:
 		for child in get_parent().get_children():
 			if (child is CollisionShape3D or child is CollisionPolygon3D) and not (child.get_parent() is Area3D):
 				return true
-	# 3. Kind-PhysicsBody3D prüfen (z.B. AutoStaticBody oder eingebackener StaticBody3D)
+	# 3. Check child PhysicsBody3D (e.g., AutoStaticBody or baked StaticBody3D)
 	for body in find_children("*", "PhysicsBody3D", true, false):
 		for col in body.find_children("*", "CollisionShape3D", true, false):
 			return true
@@ -242,7 +242,7 @@ func _setup_collision() -> void:
 		return
 	if has_collision():
 		return
-	# Regel (b): Zur Laufzeit / Editor-Preview erzeugte Nodes bekommen KEINEN owner
+	# Rule (b): Nodes created at runtime / editor preview do NOT receive an owner
 	_generate_collision(null)
 
 func _cleanup_auto_collision() -> void:
@@ -258,7 +258,7 @@ func _cleanup_auto_collision() -> void:
 			child.free()
 
 func _generate_collision(target_owner: Node = null) -> void:
-	# Zielkörper bestimmen: Wenn Elternknoten ein PhysicsBody3D ist, nutzen wir diesen.
+	# Determine target body: if parent node is a PhysicsBody3D, use it.
 	var target_body: CollisionObject3D = null
 	if get_parent() is PhysicsBody3D:
 		target_body = get_parent() as CollisionObject3D
@@ -279,13 +279,13 @@ func _generate_collision(target_owner: Node = null) -> void:
 				sb.owner = target_owner
 			target_body = sb
 
-	# Sicherheitsprüfung für dynamische RigidBody3Ds:
+	# Safety check for dynamic RigidBody3Ds:
 	var effective_mode := collision_mode
 	if target_body is RigidBody3D and effective_mode == CollisionMode.TRIMESH:
-		push_warning("InteractiveObject '%s': TRIMESH ist für RigidBody3D unzulässig! Automatischer Fallback auf CONVEX." % name)
+		push_warning("InteractiveObject '%s': TRIMESH is not allowed for RigidBody3D! Automatically falling back to CONVEX." % name)
 		effective_mode = CollisionMode.CONVEX
 
-	# Prüfen, ob der Zielkörper schon eine CollisionShape hat
+	# Check if the target body already has a CollisionShape
 	var existing_shape = target_body.find_child("*", true, false)
 	if existing_shape is CollisionShape3D:
 		return
@@ -352,11 +352,11 @@ func _get_or_create_cached_shape(mesh: Mesh, mode: CollisionMode) -> Shape3D:
 		_shape_cache[cache_key] = shape
 	return shape
 
-## Backt die generierten Kollisionsformen als echte Editor-Nodes ein (Regel c)
-## Ersetzt dabei vorhandene Auto-Kollisionen statt zu verdoppeln.
+## Bakes the generated collision shapes as real editor nodes (Rule c)
+## Replaces existing auto-collisions instead of duplicating them.
 func bake_collision_to_scene() -> void:
 	if collision_mode == CollisionMode.MANUAL:
-		print("InteractiveObject [%s]: Kollisionsmodus ist MANUAL, kein Backen nötig." % name)
+		print("InteractiveObject [%s]: Collision mode is MANUAL, no baking needed." % name)
 		return
 	_cleanup_auto_collision()
 	var scene_owner: Node = owner
@@ -365,7 +365,7 @@ func bake_collision_to_scene() -> void:
 	if not scene_owner:
 		scene_owner = self
 	_generate_collision(scene_owner)
-	print("InteractiveObject [%s]: Kollision erfolgreich in Szene gebacken." % name)
+	print("InteractiveObject [%s]: Collision successfully baked into scene." % name)
 
 func _calculate_combined_aabb() -> AABB:
 	var meshes := _find_all_meshes(self)
@@ -379,7 +379,7 @@ func _calculate_combined_aabb() -> AABB:
 	for mi in meshes:
 		if not mi.mesh:
 			continue
-		# Relativen Transform zum Hub berechnen
+		# Compute relative transform to the hub
 		var rel_xform := Transform3D.IDENTITY
 		var curr: Node = mi
 		while curr and curr != self and curr is Node3D:
@@ -401,7 +401,7 @@ func _find_all_meshes(root_node: Node) -> Array[MeshInstance3D]:
 	return result
 
 # ==========================================
-# SAVE / LOAD ANBINDUNG
+# SAVE / LOAD INTEGRATION
 # ==========================================
 
 func get_save_state() -> Dictionary:
@@ -440,7 +440,7 @@ func _save_state_to_manager() -> void:
 		sm.call("set_world_object_state", object_id, get_save_state())
 
 # ==========================================
-# START-VALIDIERUNG (ZUSATZ A: QUESTS & FLAGS)
+# STARTUP VALIDATION (ADDENDUM A: QUESTS & FLAGS)
 # ==========================================
 
 func _register_defined_flags() -> void:
@@ -484,12 +484,12 @@ func _validate_condition(cond: QuestCondition, qm: Node, gf: Node) -> void:
 		var q_id: String = cond.quest_id
 		if not q_id.is_empty() and qm and qm.has_method("has_quest"):
 			if not qm.has_quest(q_id):
-				push_warning("InteractiveObject '%s' (ID '%s'): QuestCompletedCondition verwendet unbekannte Quest-ID '%s'!" % [name, object_id, q_id])
+				push_warning("InteractiveObject '%s' (ID '%s'): QuestCompletedCondition uses unknown quest ID '%s'!" % [name, object_id, q_id])
 	elif cond is FlagCondition:
 		var f_id: String = cond.flag_id
 		if not f_id.is_empty() and gf and gf.has_method("is_flag_known"):
 			if not gf.is_flag_known(f_id):
-				push_warning("InteractiveObject '%s' (ID '%s'): FlagCondition fragt Flag '%s' ab, das nirgends im Spiel gesetzt oder registriert wird!" % [name, object_id, f_id])
+				push_warning("InteractiveObject '%s' (ID '%s'): FlagCondition checks flag '%s', which is not set or registered anywhere in the game!" % [name, object_id, f_id])
 	elif cond is CompositeCondition:
 		for sub_cond in cond.conditions:
 			if sub_cond:
@@ -502,18 +502,18 @@ func _validate_action(act: ReactionAction, qm: Node, _gf: Node) -> void:
 		var q_id: String = act.quest_id
 		if not q_id.is_empty() and qm and qm.has_method("has_quest"):
 			if not qm.has_quest(q_id):
-				push_warning("InteractiveObject '%s' (ID '%s'): StartQuestAction verwendet unbekannte Quest-ID '%s'!" % [name, object_id, q_id])
+				push_warning("InteractiveObject '%s' (ID '%s'): StartQuestAction uses unknown quest ID '%s'!" % [name, object_id, q_id])
 	elif act is CompleteQuestAction:
 		var q_id: String = act.quest_id
 		if not q_id.is_empty() and qm and qm.has_method("has_quest"):
 			if not qm.has_quest(q_id):
-				push_warning("InteractiveObject '%s' (ID '%s'): CompleteQuestAction verwendet unbekannte Quest-ID '%s'!" % [name, object_id, q_id])
+				push_warning("InteractiveObject '%s' (ID '%s'): CompleteQuestAction uses unknown quest ID '%s'!" % [name, object_id, q_id])
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()
 	if get_behaviors().is_empty():
-		warnings.append("InteractiveObject hat keine ObjectBehavior-Bausteine als Kinder.")
+		warnings.append("InteractiveObject has no ObjectBehavior children.")
 	for trig in triggers:
 		if trig and trig.actions.is_empty():
-			warnings.append("Ein Trigger für Event '%s' hat keine Reaktionen (actions) definiert." % trig.event)
+			warnings.append("A trigger for event '%s' has no reactions (actions) defined." % trig.event)
 	return warnings

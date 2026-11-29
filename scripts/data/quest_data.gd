@@ -3,8 +3,8 @@ class_name QuestData
 extends Resource
 
 ## Fully data-driven quest definition.
-## Kann als .tres-Datei im Ordner res://resources/quests/ (auch in Unterordnern)
-## abgelegt werden und wird vom QuestManager automatisch registriert.
+## Can be stored as a .tres file in res://resources/quests/ (including subfolders)
+## and is automatically registered by QuestManager.
 
 enum QuestState {
 	NOT_STARTED = 0,
@@ -14,58 +14,58 @@ enum QuestState {
 }
 
 enum QuestCategory {
-	MAIN = 0,       ## Hauptgeschichte
-	SIDE = 1,       ## Nebenaufgabe
-	DISCOVERY = 2   ## Insel-Geheimnis / Erkundung
+	MAIN = 0,       ## Main story
+	SIDE = 1,       ## Side quest
+	DISCOVERY = 2   ## Island secret / exploration
 }
 
 @export_group("Basic Info")
-@export var id: String = ""              ## Eindeutige ID. Wenn leer, wird der Dateiname genutzt!
+@export var id: String = ""              ## Unique ID. If empty, the filename is used!
 @export var title: String = ""
 @export_multiline var description: String = ""
 @export var category: QuestCategory = QuestCategory.SIDE
 
 @export_group("Flow & Phases")
-@export var sequential_objectives: bool = false ## Wenn true, werden Ziele nacheinander (schrittweise) freigeschaltet
-@export var auto_start: bool = false            ## Startet sofort automatisch, wenn alle Voraussetzungen erfüllt sind
+@export var sequential_objectives: bool = false ## If true, objectives are unlocked sequentially (step by step)
+@export var auto_start: bool = false            ## Starts automatically as soon as all prerequisites are met
 
 @export_group("Objectives")
 @export var objectives: Array[QuestObjective] = []
 
 @export_group("Rewards")
-@export var coin_reward: int = 0         ## Münzen / Tickets
-@export var energy_reward: int = 50      ## Energie / Batterien
-@export var reward_item_id: String = ""  ## Primäres Belohnungs-Item
-@export var reward_item_count: int = 1   ## Anzahl des primären Items
-@export var reward_items: Dictionary = {} ## Optionale weitere Items: {"item_id": anzahl}
+@export var coin_reward: int = 0         ## Coins / tickets
+@export var energy_reward: int = 50      ## Energy / batteries
+@export var reward_item_id: String = ""  ## Primary reward item
+@export var reward_item_count: int = 1   ## Amount of the primary item
+@export var reward_items: Dictionary = {} ## Optional additional items: {"item_id": amount}
 
 @export_group("Staging")
 @export var completion_dance_duration: float = 4.5
 
-# Abwärtskompatibilität für alte Einzel-Fetch-Quests
+# Backward compatibility for legacy single-fetch quests
 @export_group("Legacy Compatibility")
 @export var target_item_id: String = ""
 @export var target_item_count: int = 1
 
 @export_group("NPC & Turn-In")
-## Wer die Quest vergibt (muss zur npc_id am QuestGiver passen)
+## Who gives the quest (must match npc_id on the QuestGiver)
 @export var giver_npc_id: String = ""
-## Wer sie annimmt. Leer = derselbe NPC wie der Geber
+## Who accepts turn-in. Empty = same NPC as giver
 @export var turn_in_npc_id: String = ""
-## Reihenfolge, wenn ein NPC mehrere Quests hat (niedrig = zuerst)
+## Order when an NPC has multiple quests (lower = first)
 @export var priority: int = 0
-## Items beim Abgeben automatisch aus dem Inventar nehmen
+## Automatically remove items from inventory on turn-in
 @export var consume_items_on_turn_in: bool = true
 
 @export_group("Prerequisites")
-## ALLE müssen erfüllt sein, damit die Quest angeboten/gestartet wird
+## ALL must be met for the quest to be offered/started
 @export var prerequisites: Array[QuestCondition] = []
 
 @export_group("Dialogues")
-@export var offer_dialogue: Array[String] = []     # Quest wird angeboten
-@export var reminder_dialogue: Array[String] = []  # Quest läuft, noch nicht fertig
-@export var turn_in_dialogue: Array[String] = []   # Abgabe
-@export var after_dialogue: Array[String] = []     # Danach, wenn man den NPC nochmal anspricht
+@export var offer_dialogue: Array[String] = []     # Quest is offered
+@export var reminder_dialogue: Array[String] = []  # Quest active, not yet finished
+@export var turn_in_dialogue: Array[String] = []   # Turn-in
+@export var after_dialogue: Array[String] = []     # Afterward, when talking to the NPC again
 
 func are_all_objectives_completed() -> bool:
 	if objectives.is_empty():
@@ -82,7 +82,7 @@ func get_active_objectives() -> Array[QuestObjective]:
 	for obj in objectives:
 		if not obj.is_completed():
 			active.append(obj)
-			break # Nur das aktuelle Ziel ist aktiv
+			break # Only the current objective is active
 	return active
 
 func get_current_objective() -> QuestObjective:

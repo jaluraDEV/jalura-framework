@@ -14,7 +14,7 @@ var _world_objects: Dictionary = {}         # object_id -> Dictionary
 var _scene_custom_data: Dictionary = {}      # scene_id -> Dictionary
 var _scene_ground_pickups: Dictionary = {}   # scene_id -> Array[Dictionary]
 
-## Szene, mit der dynamische Boden-Drops wiederhergestellt werden (vom Weltskript setzen)
+## Scene used to restore dynamic ground drops (set by the world script)
 var ground_pickup_scene: PackedScene = null
 
 func get_world_data() -> Dictionary:
@@ -55,12 +55,12 @@ func has_scene_custom_data(scene_id: StringName, key: String) -> bool:
 		return false
 	return _scene_custom_data[scene_id].has(key)
 
-## Sichert alle Weltobjekt-Zustände und unaufgesammelte Boden-Drops der aktuellen Szene
+## Saves all world object states and uncollected ground drops of the current scene
 func flush_scene_state(scene_root: Node, scene_id: StringName = &"") -> bool:
 	if not scene_root:
 		return false
 		
-	# 1. Alle InteractiveObjects sichern
+	# 1. Save all InteractiveObjects
 	for obj in scene_root.find_children("*", "InteractiveObject", true, false):
 		if obj.has_method("_save_state_to_manager"):
 			obj.call("_save_state_to_manager")
@@ -69,7 +69,7 @@ func flush_scene_state(scene_root: Node, scene_id: StringName = &"") -> bool:
 			if not obj_state.is_empty():
 				_world_objects[obj.object_id] = obj_state
 
-	# 3. Dynamische Boden-Pickups sichern
+	# 3. Save dynamic ground pickups
 	if not scene_id.is_empty() and scene_root.is_inside_tree():
 		var ground_items: Array[Dictionary] = []
 		for child in scene_root.get_tree().get_nodes_in_group("dynamic_ground_pickups"):
@@ -85,25 +85,25 @@ func flush_scene_state(scene_root: Node, scene_id: StringName = &"") -> bool:
 
 	return true
 
-## Stellt Weltobjekt-Zustände, Sonderobjekte und Boden-Drops für eine Szene wieder her
+## Restores world object states, special objects, and ground drops for a scene
 func restore_scene_state(scene_root: Node, scene_id: StringName = &"") -> void:
 	if not scene_root:
 		return
 
-	# 1. InteractiveObjects wiederherstellen
+	# 1. Restore InteractiveObjects
 	for obj in scene_root.find_children("*", "InteractiveObject", true, false):
 		if "object_id" in obj and _world_objects.has(obj.object_id):
 			if obj.has_method("load_save_state"):
 				obj.load_save_state(_world_objects[obj.object_id])
 
-	# 3. Dynamische Boden-Pickups wiederherstellen
+	# 3. Restore dynamic ground pickups
 	if not scene_id.is_empty() and _scene_ground_pickups.has(scene_id) and scene_root.is_inside_tree():
 		for child in scene_root.get_tree().get_nodes_in_group("dynamic_ground_pickups"):
 			if is_instance_valid(child) and scene_root.is_ancestor_of(child):
 				child.queue_free()
 
 		if ground_pickup_scene == null:
-			push_warning("SaveManager: ground_pickup_scene nicht gesetzt, Boden-Drops bleiben weg.")
+			push_warning("SaveManager: ground_pickup_scene not set, ground drops will be omitted.")
 			return
 		var drop_scene: PackedScene = ground_pickup_scene
 		var items_arr: Array = _scene_ground_pickups[scene_id]
@@ -140,12 +140,12 @@ func get_slot_info(slot_id: int) -> Dictionary:
 			"exists": false,
 			"slot_id": slot_id,
 			"title": "Save Slot %d" % slot_id,
-			"description": "Leerer Speicherplatz"
+			"description": "Empty Save Slot"
 		}
 		
 	var file := FileAccess.open(path, FileAccess.READ)
 	if not file:
-		return { "exists": false, "slot_id": slot_id, "title": "Fehler beim Lesen", "description": "" }
+		return { "exists": false, "slot_id": slot_id, "title": "Read Error", "description": "" }
 		
 	var json_str := file.get_as_text()
 	var json := JSON.new()
@@ -155,7 +155,7 @@ func get_slot_info(slot_id: int) -> Dictionary:
 		
 	var data: Dictionary = json.data
 	var energy: int = int(data.get("inventory", {}).get("energy", 0))
-	var date_str: String = str(data.get("date_string", "Unbekannt"))
+	var date_str: String = str(data.get("date_string", "Unknown"))
 	
 	# Count completed quests
 	var q_dict: Dictionary = data.get("quests", {})
@@ -164,7 +164,7 @@ func get_slot_info(slot_id: int) -> Dictionary:
 		if (q_val is int or q_val is float) and int(q_val) == 2: # QuestData.QuestState.COMPLETED
 			completed_quests += 1
 			
-	var desc := "%d Energie  |  %d Quests  |  %s" % [energy, completed_quests, date_str]
+	var desc := "%d Energy  |  %d Quests  |  %s" % [energy, completed_quests, date_str]
 	
 	return {
 		"exists": true,
@@ -226,7 +226,7 @@ func save_game(slot_id: int = -1) -> bool:
 			world_data["player_pos"] = [player.global_position.x, player.global_position.y, player.global_position.z]
 			world_data["player_yaw"] = player.global_rotation.y
 			
-	# Flush scene vor dem Schreiben
+	# Flush scene before writing
 	if current_scene:
 		flush_scene_state(current_scene, cur_scene_id)
 
@@ -236,7 +236,7 @@ func save_game(slot_id: int = -1) -> bool:
 	save_dict["scene_custom_data"] = _scene_custom_data.duplicate(true)
 	save_dict["scene_ground_pickups"] = _scene_ground_pickups.duplicate(true)
 
-	# RoomManager Zustand sichern
+	# Save RoomManager state
 	var rm = get_node_or_null("/root/RoomManager")
 	if rm:
 		save_dict["room_manager"] = {
@@ -246,7 +246,7 @@ func save_game(slot_id: int = -1) -> bool:
 			"overworld_scene_path": rm.overworld_scene_path
 		}
 	
-	# Story- / Game-Flags
+	# Story / Game Flags
 	var gf = get_node_or_null("/root/GameFlags")
 	if gf and gf.has_method("get_all_flags"):
 		save_dict["flags"] = gf.call("get_all_flags")
@@ -254,7 +254,7 @@ func save_game(slot_id: int = -1) -> bool:
 	var json_str := JSON.stringify(save_dict, "\t")
 	var file := FileAccess.open(_get_save_path(slot_id), FileAccess.WRITE)
 	if not file:
-		push_error("SaveManager: Konnte Spielstand nicht schreiben: " + _get_save_path(slot_id))
+		push_error("SaveManager: Could not write save file: " + _get_save_path(slot_id))
 		return false
 		
 	file.store_string(json_str)
@@ -264,7 +264,7 @@ func save_game(slot_id: int = -1) -> bool:
 	return true
 
 func load_game(slot_id: int) -> bool:
-	# Übergangs-Sperre: Laden abweisen, wenn gerade ein Szenenwechsel läuft
+	# Transition lock: reject loading while a scene transition is in progress
 	var st = get_node_or_null("/root/SceneTransition")
 	if st and st.get("is_transitioning") == true:
 		return false
@@ -338,11 +338,11 @@ func load_game(slot_id: int) -> bool:
 	# Store pending world data
 	_pending_world_data = data.get("world", {}).duplicate()
 
-	# Zielszene ermitteln
+	# Determine target scene
 	var target_scene_id: StringName = StringName(str(_pending_world_data.get("scene_id", "")))
 	var target_scene_path: String = str(_pending_world_data.get("scene_path", ""))
 
-	# Fallback für Altspeicherstände (vor Phase 1, ohne scene_id)
+	# Fallback for legacy saves (before Phase 1, without scene_id)
 	if target_scene_id.is_empty() and target_scene_path.is_empty():
 		target_scene_path = str(ProjectSettings.get_setting("application/run/main_scene", ""))
 	elif target_scene_path.is_empty() and not target_scene_id.is_empty():
@@ -353,7 +353,7 @@ func load_game(slot_id: int) -> bool:
 	_pending_world_data["scene_id"] = str(target_scene_id)
 	_pending_world_data["scene_path"] = target_scene_path
 
-	# Szene laden / anwenden
+	# Load / apply scene
 	var cur := get_tree().current_scene if get_tree() else null
 	if cur and cur.scene_file_path == target_scene_path:
 		apply_pending_world_data(cur)

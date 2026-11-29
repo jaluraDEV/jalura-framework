@@ -116,8 +116,8 @@ func _scan_existing_water_zones() -> void:
 		register_water_zone_object(node)
 
 func _register_default_zones() -> void:
-	# Feste Weltkoordinaten in Phase 3 entfernt.
-	# Wasser-Zonen werden nun als modulare WaterZone-Weltobjekte in den Szenen platziert.
+	# Fixed world coordinates removed in Phase 3.
+	# Water zones are now placed as modular WaterZone world objects in scenes.
 	pass
 
 func register_water_zone(center: Vector3, size: Vector2, surface_y: float, toxic: bool = false, zone_name: String = "water") -> void:
@@ -182,7 +182,7 @@ func _is_interior_scene() -> bool:
 			p = p.get_parent()
 		cur_scene = p
 	if not cur_scene:
-		# Wenn weder Ocean noch aktuelle Szene ermittelbar ist, prüfen ob SceneTransition aktiv ist
+		# If neither Ocean nor current scene can be determined, check if SceneTransition is active
 		var st = get_node_or_null("/root/SceneTransition")
 		if st and st.get("current_scene_id") in [&"bootskabine", &"kramerladen", &"omas_haus", &"pumpenhaus"]:
 			return true
@@ -205,7 +205,7 @@ func _update_safe_ground(delta: float) -> void:
 		_grounded_safe_timer = 0.0
 		return
 
-	# In Außenbereichen: Muss über dem Ozean liegen (in Innenräumen entfällt diese Prüfung)
+	# In exterior areas: must be above the ocean (this check is skipped indoors)
 	if not _is_interior_scene():
 		if player.global_position.y <= ocean_water_level + safe_ground_min_height:
 			_grounded_safe_timer = 0.0
@@ -254,7 +254,7 @@ func _check_water_immersion() -> void:
 	var pos := player.global_position
 
 	# Check 1: Fall off world into void
-	# In Innenräumen fängt die Schutzebene bereits 2m unter dem Boden (verhindert Fallen ins Endlose)
+	# Indoors, the safety plane catches already 2m below the floor (prevents falling endlessly)
 	var is_interior := _is_interior_scene()
 	var void_limit: float = -2.0 if is_interior else -15.0
 	if pos.y < void_limit:
@@ -266,7 +266,7 @@ func _check_water_immersion() -> void:
 
 	_prune_invalid_water_zones()
 
-	# Check 2: Modular WaterZone objects (Seen, Teiche, Becken)
+	# Check 2: Modular WaterZone objects (lakes, ponds, pools)
 	for wz in _water_zone_objects:
 		if not is_instance_valid(wz) or not wz.is_inside_tree() or not wz.enabled:
 			continue
@@ -389,7 +389,7 @@ func _on_submerged_teleport() -> void:
 	if not player:
 		return
 
-	# Szene und Ozean-Präsenz prüfen
+	# Check scene and Ocean presence
 	var cur_sc := get_tree().current_scene if get_tree() else null
 	if not cur_sc and player and player.is_inside_tree():
 		var p: Node = player
@@ -399,15 +399,15 @@ func _on_submerged_teleport() -> void:
 	var has_ocean: bool = cur_sc.find_child("Ocean", true, false) != null if cur_sc else false
 	var is_interior: bool = not has_ocean
 
-	# Zielposition ermitteln: Vorrang hat last_safe_position
+	# Determine target position: last_safe_position takes priority
 	var target_pos := _active_respawn_position if _active_respawn_position != Vector3.ZERO else last_safe_position
 	var is_valid_pos := has_safe_position and target_pos != Vector3.ZERO
-	# Nur in echten Ozean-Außenszenen muss der Boden zwingend über dem Wasserspiegel liegen
+	# Only in true ocean exterior scenes must the ground strictly be above water level
 	if is_valid_pos and has_ocean:
 		is_valid_pos = target_pos.y > ocean_water_level + 0.1
 
 	if not is_valid_pos:
-		# Fallback 1: Finde einen SpawnPoint in der aktuellen Szene
+		# Fallback 1: Find a SpawnPoint in the current scene
 		var sp := cur_sc.find_child("*Spawn*", true, false) as Node3D if cur_sc else null
 		if sp:
 			target_pos = sp.global_position

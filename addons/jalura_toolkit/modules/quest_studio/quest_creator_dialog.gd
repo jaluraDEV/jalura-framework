@@ -2,8 +2,8 @@
 class_name JaluraQuestCreatorDialog
 extends ConfirmationDialog
 
-## 1-Klick-Assistent zum Erstellen neuer Quests für das Jalura Quest Studio.
-## Bietet vorkonfigurierte Vorlagen (Bring-Quest, Botengang, Erkundung, Interaktion, Leer)
+## 1-Click Wizard for creating new quests for Jalura Quest Studio.
+## Provides preconfigured templates (Fetch Quest, Messenger, Exploration, Interaction, Blank)
 ## with automatic objectives and dialogue placeholders.
 
 const QuestDataScript = preload("res://scripts/data/quest_data.gd")
@@ -22,14 +22,14 @@ var opt_category: OptionButton
 var opt_template: OptionButton
 var template_details_container: VBoxContainer
 
-# Template-spezifische Felder
+# Template-specific fields
 var opt_target_item: OptionButton
 var spin_target_amount: SpinBox
 var opt_target_npc: OptionButton
 var edit_target_location: LineEdit
 var edit_target_interact: LineEdit
 
-# Basisdaten
+# Base data
 var opt_giver_npc: OptionButton
 var edit_custom_giver: LineEdit
 var spin_coins: SpinBox
@@ -37,7 +37,7 @@ var spin_energy: SpinBox
 var opt_reward_item: OptionButton
 var lbl_error: Label
 
-# Daten-Cache
+# Data cache
 var _items: Array[Dictionary] = []
 var _npcs: Array[String] = []
 
@@ -105,20 +105,20 @@ func _setup_dialog_ui() -> void:
 	banner.add_child(b_box)
 	vbox.add_child(banner)
 
-	# Grid Formular
+	# Grid Form
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 8)
 
-	# 1. Titel
+	# 1. Title
 	grid.add_child(_create_label("Quest Title:*"))
 	edit_title = LineEdit.new()
 	edit_title.placeholder_text = "e.g. The Lost Compass"
 	edit_title.text_changed.connect(_on_title_changed)
 	grid.add_child(edit_title)
 
-	# 2. Dateiname / ID
+	# 2. Filename / ID
 	grid.add_child(_create_label("Quest ID (snake_case):*"))
 	var id_box := HBoxContainer.new()
 	var prefix_lbl := Label.new()
@@ -131,16 +131,16 @@ func _setup_dialog_ui() -> void:
 	id_box.add_child(edit_id)
 	grid.add_child(id_box)
 
-	# 3. Kategorie
+	# 3. Category
 	grid.add_child(_create_label("Category:"))
 	opt_category = OptionButton.new()
 	opt_category.add_item("🏆 Main Quest", 0)
 	opt_category.add_item("⚓ Side Quest", 1)
 	opt_category.add_item("🔍 Secret / Discovery", 2)
-	opt_category.select(1) # Standard: Nebenaufgabe
+	opt_category.select(1) # Default: Side Quest
 	grid.add_child(opt_category)
 
-	# 4. Vorlage (Template)
+	# 4. Template
 	grid.add_child(_create_label("Quest Template:"))
 	opt_template = OptionButton.new()
 	opt_template.add_item("🍎 Fetch / Collect Quest (Gather item)", 0)
@@ -153,14 +153,14 @@ func _setup_dialog_ui() -> void:
 
 	vbox.add_child(grid)
 
-	# Template-spezifische Detail-Box
+	# Template-specific detail box
 	template_details_container = VBoxContainer.new()
 	template_details_container.add_theme_constant_override("separation", 6)
 	vbox.add_child(template_details_container)
 
 	vbox.add_child(HSeparator.new())
 
-	# Auftraggeber & Belohnungen
+	# Quest Giver & Rewards
 	var grid_meta := GridContainer.new()
 	grid_meta.columns = 2
 	grid_meta.add_theme_constant_override("h_separation", 14)
@@ -258,7 +258,7 @@ func _reset_fields() -> void:
 
 
 func _on_title_changed(new_title: String) -> void:
-	# Automatische ID-Generierung, falls User nicht manuell editiert hat
+	# Automatic ID generation if user has not edited manually
 	var auto_id := new_title.strip_edges().to_snake_case()
 	# Umlaute bereinigen
 	auto_id = auto_id.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
@@ -377,13 +377,13 @@ func _on_confirmed() -> void:
 	var full_id := "q_" + raw_id if not raw_id.begins_with("q_") else raw_id
 	var save_path := "res://resources/quests/%s.tres" % full_id
 
-	# Prüfen, ob Datei bereits existiert
+	# Check if file already exists
 	if FileAccess.file_exists(save_path):
 		lbl_error.text = "⚠️ A quest with filename '%s.tres' already exists!" % full_id
 		popup()
 		return
 
-	# Auftraggeber ermitteln
+	# Determine quest giver
 	var giver_id := ""
 	if edit_custom_giver and not edit_custom_giver.text.strip_edges().is_empty():
 		giver_id = edit_custom_giver.text.strip_edges().to_snake_case()
@@ -519,7 +519,7 @@ func _on_confirmed() -> void:
 			qd.turn_in_dialogue = ["Thank you very much!"]
 			qd.after_dialogue = ["Safe travels!"]
 
-	# 3. Auf Festplatte speichern
+	# 3. Save to disk
 	var save_err := ResourceSaver.save(qd, save_path)
 	if save_err == OK:
 		print_rich("[color=green][b]✔ [Jalura Studio][/b][/color] New quest created successfully: [b]%s[/b] -> [u]%s[/u]" % [qd.title, save_path])

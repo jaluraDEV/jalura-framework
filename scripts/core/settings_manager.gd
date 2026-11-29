@@ -16,7 +16,7 @@ const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1366, 768),
 	Vector2i(1280, 720)
 ]
-var window_mode: int = 0 # 0: Fenster, 1: Randlos Vollbild, 2: Vollbild
+var window_mode: int = 0 # 0: Windowed, 1: Borderless Fullscreen, 2: Fullscreen
 var resolution_idx: int = 0
 var vsync_enabled: bool = true
 var fps_limit_enabled: bool = false
@@ -24,32 +24,32 @@ var max_fps: int = 60
 var show_fps: bool = false
 
 # Graphics Details
-var shadow_quality: int = 2 # 0: Aus, 1: Mittel, 2: Hoch
+var shadow_quality: int = 2 # 0: Off, 1: Medium, 2: High
 var volumetric_fog_enabled: bool = true
 var glow_enabled: bool = true
 var dof_enabled: bool = true
 
 # Global Mesh LOD
-# 0: Niedrig (3.0), 1: Mittel (1.5), 2: Hoch (1.0 = Standard), 3: Ultra (0.0 = kein LOD Wechsel)
+# 0: Low (3.0), 1: Medium (1.5), 2: High (1.0 = Default), 3: Ultra (0.0 = no LOD switch)
 const LOD_THRESHOLDS: Array[float] = [3.0, 1.5, 1.0, 0.0]
 var lod_quality: int = 2
 
-# Clutter / Deko Visibility Range Culling
-# 0: Nah (35m), 1: Mittel (55m), 2: Weit (85m), 3: Maximal (0.0 = kein Culling)
+# Clutter / Deco Visibility Range Culling
+# 0: Near (35m), 1: Medium (55m), 2: Far (85m), 3: Maximum (0.0 = no culling)
 const CLUTTER_DISTANCES: Array[float] = [35.0, 55.0, 85.0, 0.0]
 var clutter_culling_idx: int = 1
 
 # Retro 3D Pixel Art Filter
-# 0: Aus (Nativ HD), 1: Sanft, 2: Klassisch (360p), 3: Nostalgie (PS1 / 240p)
+# 0: Off (Native HD), 1: Subtle, 2: Classic (360p), 3: Nostalgia (PS1 / 240p)
 var pixel_art_mode: int = 0
 
-# Anti-Aliasing (Kantenglättung)
-# 0: Aus, 1: FXAA, 2: MSAA 2x, 3: MSAA 4x, 4: TAA, 5: Ultra (TAA + FXAA + MSAA 4x)
+# Anti-Aliasing
+# 0: Off, 1: FXAA, 2: MSAA 2x, 3: MSAA 4x, 4: TAA, 5: Ultra (TAA + FXAA + MSAA 4x)
 var anti_aliasing_mode: int = 3
 var scaling_3d_scale: float = 1.0
 
 # Graphics Presets
-# 0: Kartoffel (Potato), 1: Niedrig, 2: Mittel, 3: Hoch, 4: Ultra, 5: Benutzerdefiniert
+# 0: Potato, 1: Low, 2: Medium, 3: High, 4: Ultra, 5: Custom
 var graphics_preset: int = 3
 
 const PRESET_NAMES: Array[String] = [
@@ -320,7 +320,7 @@ func apply_graphics_settings() -> void:
 	# 5. Anti-Aliasing (MSAA, TAA, FXAA, Debanding)
 	root.use_debanding = true
 	match anti_aliasing_mode:
-		0: # Aus
+		0: # Off
 			root.msaa_3d = Viewport.MSAA_DISABLED
 			root.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 			root.use_taa = false

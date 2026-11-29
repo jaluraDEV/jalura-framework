@@ -8,7 +8,7 @@ const InteractiveObject = preload("res://scripts/interaction/interactive_object.
 
 const PREFAB_DEFS := {
 	"chest": {
-		"label": "Truhe / Behälter",
+		"label": "Chest / Container",
 		"root_script": "res://scripts/interaction/obj_chest.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/container_behavior.gd",
 		"behavior_name": "ContainerBehavior",
@@ -16,7 +16,7 @@ const PREFAB_DEFS := {
 		"prefix": "chest_"
 	},
 	"door": {
-		"label": "Tür / Tor",
+		"label": "Door / Gate",
 		"root_script": "res://scripts/interaction/obj_door.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/door_behavior.gd",
 		"behavior_name": "DoorBehavior",
@@ -24,7 +24,7 @@ const PREFAB_DEFS := {
 		"prefix": "door_"
 	},
 	"switch": {
-		"label": "Hebel / Schalter",
+		"label": "Lever / Switch",
 		"root_script": "res://scripts/interaction/obj_switch.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/switch_behavior.gd",
 		"behavior_name": "SwitchBehavior",
@@ -32,7 +32,7 @@ const PREFAB_DEFS := {
 		"prefix": "switch_"
 	},
 	"sign": {
-		"label": "Hinweisschild",
+		"label": "Info Sign",
 		"root_script": "res://scripts/interaction/obj_sign.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/readable_behavior.gd",
 		"behavior_name": "ReadableBehavior",
@@ -40,7 +40,7 @@ const PREFAB_DEFS := {
 		"prefix": "sign_"
 	},
 	"pickup": {
-		"label": "Aufhebbares Item",
+		"label": "Pickable Item",
 		"root_script": "res://scripts/interaction/obj_pickup.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/pickable_behavior.gd",
 		"behavior_name": "PickableBehavior",
@@ -48,7 +48,7 @@ const PREFAB_DEFS := {
 		"prefix": "pickup_"
 	},
 	"pushable": {
-		"label": "Schiebe-Block",
+		"label": "Pushable Block",
 		"root_script": "res://scripts/interaction/obj_pushable.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/pushable_behavior.gd",
 		"behavior_name": "PushableBehavior",
@@ -56,7 +56,7 @@ const PREFAB_DEFS := {
 		"prefix": "pushable_"
 	},
 	"wobble": {
-		"label": "Wackel-Deko",
+		"label": "Wobble Prop",
 		"root_script": "res://scripts/interaction/obj_wobble.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/wobble_behavior.gd",
 		"behavior_name": "WobbleBehavior",
@@ -64,7 +64,7 @@ const PREFAB_DEFS := {
 		"prefix": "wobble_"
 	},
 	"bounce_pad": {
-		"label": "Sprung-Plattform / Trampolin",
+		"label": "Bounce Pad / Trampoline",
 		"root_script": "res://scripts/interaction/obj_bounce_pad.gd",
 		"behavior_script": "res://scripts/interaction/behaviors/bounce_pad_behavior.gd",
 		"behavior_name": "BouncePadBehavior",
@@ -72,7 +72,7 @@ const PREFAB_DEFS := {
 		"prefix": "bounce_pad_"
 	},
 	"generic": {
-		"label": "Allgemeines Weltobjekt",
+		"label": "Generic World Object",
 		"root_script": "res://scripts/interaction/interactive_object.gd",
 		"behavior_script": "",
 		"behavior_name": "",
@@ -189,7 +189,7 @@ static func convert_model(glb_path: String, type_key: String, config: Dictionary
 	else:
 		root.set("collision_mode", InteractiveObject.CollisionMode.MANUAL)
 
-	# 5b. Spezielle TriggerArea für Sprung-Plattformen / Trampoline
+	# 5b. Special TriggerArea for bounce pads / trampolines
 	if type_key == "bounce_pad":
 		var meshes: Array[MeshInstance3D] = []
 		_find_meshes(model_instance, meshes)
@@ -198,7 +198,7 @@ static func convert_model(glb_path: String, type_key: String, config: Dictionary
 		var trigger_area := Area3D.new()
 		trigger_area.name = "TriggerArea"
 		trigger_area.collision_layer = 0
-		trigger_area.collision_mask = 3 # Layer 1 (Blöcke) & Layer 2 (Spieler)
+		trigger_area.collision_mask = 3 # Layer 1 (Blocks) & Layer 2 (Player)
 		trigger_area.monitoring = true
 		trigger_area.monitorable = true
 		root.add_child(trigger_area)
